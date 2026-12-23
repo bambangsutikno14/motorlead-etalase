@@ -60,6 +60,13 @@ def with_cache_buster(url: str, version: str) -> str:
     return f"{url}{sep}v={urllib.parse.quote(str(version))}"
 
 
+def is_unit_sold(unit: dict) -> bool:
+    if bool(unit.get("sold") or unit.get("is_sold")):
+        return True
+    status = str(unit.get("status") or "").strip().lower()
+    return status in {"sold", "terjual", "laku"}
+
+
 @st.cache_data(ttl=60, show_spinner=False)
 def load_catalog(source: str) -> dict:
     if not source:
@@ -80,12 +87,17 @@ def rupiah(n) -> str:
         return "Rp0"
 
 
-def wa_link(phone: str, dealer_name: str, unit_title: str, price_text: str = "") -> str:
+def wa_link(phone: str, dealer_name: str, unit_title: str, price_text: str = "", sold: bool = False) -> str:
     num = clean_phone(phone)
     detail = f" ({price_text})" if price_text else ""
-    msg = urllib.parse.quote(
-        f"Halo {dealer_name}, saya tertarik dengan unit {unit_title}{detail}. Apakah masih tersedia?"
-    )
+    if sold:
+        msg = urllib.parse.quote(
+            f"Halo {dealer_name}, unit {unit_title}{detail} sudah terjual. Apakah ada unit serupa yang ready?"
+        )
+    else:
+        msg = urllib.parse.quote(
+            f"Halo {dealer_name}, saya tertarik dengan unit {unit_title}{detail}. Apakah masih tersedia?"
+        )
     return f"https://wa.me/{num}?text={msg}"
 
 
@@ -98,7 +110,7 @@ def wa_svg_icon() -> str:
 
 
 def render_quick_chips() -> str:
-    options = ["Semua", "Matic", "Bebek/Sport", "Pajak Hidup", "< Rp10 Juta"]
+    options = ["Semua", "Ready", "Terjual", "Matic", "Bebek/Sport", "Pajak Hidup", "< Rp10 Juta"]
     if hasattr(st, "pills"):
         return st.pills("Filter cepat", options, default="Semua", key="quick_chip") or "Semua"
     return st.radio("Filter cepat", options, horizontal=True, key="quick_chip")
@@ -115,6 +127,8 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
     price_str = rupiah(unit.get("price", 0))
     dealer_name = dealer.get("name") or "PASAR MOTOR DEPOK"
     wa_num = unit.get("whatsapp") or dealer.get("whatsapp") or DEFAULT_WA
+    sold = is_unit_sold(unit)
+    sold_overlay = '<div class="sold-stamp-lg">TERJUAL</div>' if sold else ""
 
     if photos:
         default_src = html.escape(photos[0])
@@ -141,6 +155,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
               </div>
               <div class="collage-main">
                 <img id="main_{uid}" src="{default_src}" alt="{html.escape(title)}">
+                {sold_overlay}
                 <div class="collage-badge" id="badge_{uid}">1 / {len(slots)} · {html.escape(WALKAROUND_SLOTS[0])}</div>
               </div>
             </div>
@@ -148,7 +163,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
               * {{ box-sizing: border-box; }}
               .gallery-2col {{
                 display: grid;
-                grid-template-columns: 1fr 1.25fr;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
                 gap: 12px;
                 align-items: stretch;
                 font-family: Inter, system-ui, sans-serif;
@@ -157,8 +172,8 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 display: grid;
                 grid-template-columns: repeat(3, minmax(0, 1fr));
                 grid-template-rows: repeat(3, minmax(0, 1fr));
-                gap: 7px;
-                aspect-ratio: 1 / 1;
+                gap: 6px;
+                align-content: start;
               }}
               .collage-thumb {{
                 position: relative;
@@ -170,7 +185,6 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 cursor: pointer;
                 touch-action: manipulation;
                 width: 100%;
-                height: 100%;
                 aspect-ratio: 1 / 1;
               }}
               .collage-thumb:hover, .collage-thumb.is-active {{
@@ -195,10 +209,10 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 right: 0;
                 bottom: 0;
                 padding: 2px 4px;
-                font-size: 10px;
+                font-size: 9.5px;
                 font-weight: 700;
                 color: #f8fafc;
-                background: rgba(11, 14, 19, 0.78);
+                background: rgba(11, 14, 19, 0.8);
                 text-align: center;
                 white-space: nowrap;
                 overflow: hidden;
@@ -207,26 +221,46 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
               .collage-main {{
                 position: relative;
                 width: 100%;
-                height: 100%;
-                min-height: 300px;
+                min-height: 380px;
+                max-height: 520px;
                 border-radius: 12px;
                 overflow: hidden;
                 background: #0b0e14;
                 border: 1px solid #273244;
+                display: flex;
+                align-items: center;
+                justify-content: center;
               }}
               .collage-main img {{
                 width: 100%;
                 height: 100%;
-                object-fit: cover;
+                object-fit: contain;
                 display: block;
+              }}
+              .sold-stamp-lg {{
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                pointer-events: none;
+                font-size: 3.4rem;
+                font-weight: 900;
+                letter-spacing: 0.14em;
+                color: rgba(239, 68, 68, 0.42);
+                border: 6px solid rgba(239, 68, 68, 0.42);
+                border-radius: 14px;
+                transform: rotate(-22deg) scale(0.88);
+                text-transform: uppercase;
+                background: rgba(11, 14, 19, 0.18);
               }}
               .collage-badge {{
                 position: absolute;
                 right: 10px;
                 bottom: 10px;
-                background: rgba(11, 14, 19, 0.78);
+                background: rgba(11, 14, 19, 0.82);
                 color: #f8fafc;
-                border: 1px solid rgba(245, 158, 11, 0.6);
+                border: 1px solid rgba(245, 158, 11, 0.65);
                 padding: 4px 10px;
                 border-radius: 999px;
                 font-size: 12px;
@@ -239,14 +273,15 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 }}
                 .collage-main {{
                   order: 1;
-                  aspect-ratio: 1 / 1;
-                  min-height: 230px;
+                  min-height: 250px;
+                  max-height: 340px;
                 }}
                 .collage-grid {{
                   order: 2;
-                  aspect-ratio: auto;
-                  grid-template-rows: none;
                   gap: 6px;
+                }}
+                .sold-stamp-lg {{
+                  font-size: 2.2rem;
                 }}
               }}
             </style>
@@ -282,7 +317,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
             <div class="modal-title">{html.escape(title)}</div>
             <div class="modal-sub">Tahun {html.escape(str(unit.get('year') or '-'))} · {html.escape(unit.get('location') or dealer.get('city') or '-')}</div>
           </div>
-          <div class="modal-price">{html.escape(price_str)}</div>
+          <div class="modal-price">{"TERJUAL · " if sold else ""}{html.escape(price_str)}</div>
         </div>
         <div class="spec-grid">
           <div class="spec-item"><span>Kondisi</span><strong>{html.escape(unit.get('condition') or '-')}</strong></div>
@@ -297,10 +332,11 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
     if unit.get("notes"):
         st.markdown(f'<div class="notes-box">{html.escape(unit["notes"])}</div>', unsafe_allow_html=True)
 
-    href = wa_link(wa_num, dealer_name, title, price_str)
+    href = wa_link(wa_num, dealer_name, title, price_str, sold=sold)
+    cta_label = "Tanya Unit Serupa via WhatsApp" if sold else "Chat WhatsApp Sekarang"
     st.markdown(
         f'<a class="wa-cta-lg" href="{html.escape(href)}" target="_blank" rel="noopener noreferrer">'
-        f'{wa_svg_icon()}<span>Chat WhatsApp Sekarang</span></a>',
+        f'{wa_svg_icon()}<span>{html.escape(cta_label)}</span></a>',
         unsafe_allow_html=True,
     )
 
@@ -329,6 +365,7 @@ dealer_address = dealer.get("address") or DEFAULT_ADDRESS
 
 banner_url = with_cache_buster(resolve_url(source_url, dealer.get("banner_url", "")), published_v)
 logo_url = with_cache_buster(resolve_url(source_url, dealer.get("logo_url", "")), published_v)
+ready_count = sum(1 for u in units if not is_unit_sold(u))
 
 st.markdown(
     f"""
@@ -477,6 +514,7 @@ st.markdown(
       }}
       .unit-card:hover {{ border-color: var(--accent); }}
       .unit-thumb-wrap {{
+        position: relative;
         aspect-ratio: 1 / 1;
         width: 100%;
         background: #0d1118;
@@ -487,6 +525,27 @@ st.markdown(
         height: 100%;
         object-fit: cover;
         display: block;
+      }}
+      .sold-watermark {{
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        background: rgba(11, 14, 19, 0.34);
+      }}
+      .sold-watermark span {{
+        font-size: 2.3rem;
+        font-weight: 900;
+        letter-spacing: 0.16em;
+        color: rgba(248, 113, 113, 0.58);
+        border: 4px solid rgba(248, 113, 113, 0.58);
+        padding: 6px 22px;
+        border-radius: 12px;
+        transform: rotate(-24deg);
+        text-transform: uppercase;
+        text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
       }}
       .unit-body {{ padding: 14px 16px 10px 16px; }}
       .unit-title {{ font-size: 1.08rem; font-weight: 700; color: #fff; margin-bottom: 4px; }}
@@ -509,6 +568,78 @@ st.markdown(
       .wa-cta-lg {{ width: 100%; padding: 12px 16px; font-size: 1rem; margin-top: 10px; }}
       .wa-cta:hover, .wa-cta-lg:hover {{ background: #15803d; }}
 
+      /* Galeri Konsumen memanjang 1 kolom & bergeser tanpa batas */
+      .customer-panel {{
+        margin-top: 18px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+        overflow: hidden;
+      }}
+      .customer-head {{
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }}
+      .customer-head h2 {{
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #ffffff;
+      }}
+      .customer-head span {{
+        font-size: 0.86rem;
+        color: #94a3b8;
+      }}
+      .marquee-viewport {{
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+      }}
+      .marquee-track {{
+        display: flex;
+        gap: 14px;
+        width: max-content;
+        animation: marquee-scroll 34s linear infinite;
+      }}
+      .marquee-viewport:hover .marquee-track {{
+        animation-play-state: paused;
+      }}
+      @keyframes marquee-scroll {{
+        0% {{ transform: translateX(0); }}
+        100% {{ transform: translateX(-50%); }}
+      }}
+      .handover-card {{
+        flex: 0 0 260px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+      }}
+      .handover-card img {{
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        display: block;
+      }}
+      .handover-caption {{
+        padding: 10px 12px;
+      }}
+      .handover-title {{
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #ffffff;
+      }}
+      .handover-sub {{
+        font-size: 0.78rem;
+        color: #94a3b8;
+        margin-top: 2px;
+      }}
+
       .modal-head {{ display: flex; justify-content: space-between; gap: 12px; margin: 12px 0; flex-wrap: wrap; }}
       .modal-title {{ font-size: 1.35rem; font-weight: 800; color: #fff; }}
       .modal-sub {{ color: #94a3b8; font-size: 0.9rem; }}
@@ -529,6 +660,7 @@ st.markdown(
         .oem-address {{ font-size: 0.78rem !important; }}
         .oem-actions {{ width: 100%; justify-content: flex-start; }}
         .catalog-shell {{ padding: 14px 12px 0 12px !important; }}
+        .handover-card {{ flex: 0 0 210px; }}
       }}
     </style>
     """,
@@ -561,7 +693,7 @@ st.markdown(
           </div>
         </div>
         <div class="oem-actions">
-          <div class="oem-pill">{len(units)} Unit Ready</div>
+          <div class="oem-pill">{ready_count} Unit Ready</div>
           <a class="wa-cta" style="width:auto;padding:11px 18px;" href="{html.escape(header_wa_href)}" target="_blank" rel="noopener noreferrer">
             {wa_svg_icon()}<span>Chat WhatsApp Sekarang</span>
           </a>
@@ -586,6 +718,11 @@ sort_by = f4.selectbox("Urutkan", ["Terbaru", "Harga Terendah", "Harga Tertinggi
 
 
 def match_quick_chip(u: dict) -> bool:
+    sold = is_unit_sold(u)
+    if quick_chip == "Ready":
+        return not sold
+    if quick_chip == "Terjual":
+        return sold
     if quick_chip == "Semua":
         return True
     blob = f"{u.get('category','')} {u.get('type','')} {u.get('title','')} {u.get('brand','')}".lower()
@@ -634,23 +771,27 @@ else:
         price_num = int(u.get("price") or 0)
         price_str = rupiah(price_num)
         wa_num = u.get("whatsapp") or dealer.get("whatsapp") or DEFAULT_WA
-        href = wa_link(wa_num, dealer_name, title, price_str)
+        sold = is_unit_sold(u)
+        href = wa_link(wa_num, dealer_name, title, price_str, sold=sold)
 
         with cols[i % 3]:
             st.markdown('<div class="unit-card">', unsafe_allow_html=True)
+            st.markdown('<div class="unit-thumb-wrap">', unsafe_allow_html=True)
             if photos:
                 st.markdown(
-                    f'<div class="unit-thumb-wrap"><img src="{html.escape(photos[0])}" alt="{html.escape(title)}"></div>',
+                    f'<img src="{html.escape(photos[0])}" alt="{html.escape(title)}">',
                     unsafe_allow_html=True,
                 )
-            else:
-                st.markdown('<div class="unit-thumb-wrap"></div>', unsafe_allow_html=True)
+            if sold:
+                st.markdown('<div class="sold-watermark"><span>TERJUAL</span></div>', unsafe_allow_html=True)
+            st.markdown("</div>", unsafe_allow_html=True)
 
+            price_display = f"TERJUAL · {price_str}" if sold else price_str
             st.markdown(
                 f"""
                 <div class="unit-body">
                   <div class="unit-title">{html.escape(title)} · {html.escape(str(u.get('year') or '-'))}</div>
-                  <div class="unit-price">{html.escape(price_str)}</div>
+                  <div class="unit-price">{html.escape(price_display)}</div>
                   <div class="unit-meta">
                     {html.escape(u.get('location') or city)} · {html.escape(u.get('documents') or '-')} · {len(photos)}/9 foto
                   </div>
@@ -661,14 +802,62 @@ else:
 
             c_btn1, c_btn2 = st.columns(2)
             with c_btn1:
+                btn_txt = "Unit Serupa" if sold else "WhatsApp"
                 st.markdown(
                     f'<a class="wa-cta" href="{html.escape(href)}" target="_blank" rel="noopener noreferrer">'
-                    f'{wa_svg_icon()}<span>WhatsApp</span></a>',
+                    f'{wa_svg_icon()}<span>{html.escape(btn_txt)}</span></a>',
                     unsafe_allow_html=True,
                 )
             with c_btn2:
                 if st.button("Detail & Galeri", key=f"detail_{u.get('id', i)}", use_container_width=True):
                     open_unit_modal(u, source_url, dealer, published_v)
             st.markdown("</div>", unsafe_allow_html=True)
+
+# Panel Galeri Konsumen memanjang 1 kolom di bagian bawah dashboard
+customer_items = list(data.get("customer_gallery") or data.get("sold_deliveries") or [])
+if not customer_items:
+    for u in units:
+        if is_unit_sold(u) and (u.get("photos") or u.get("handover_photo")):
+            photo = u.get("handover_photo") or (u.get("photos") or [""])[0]
+            customer_items.append(
+                {
+                    "photo": photo,
+                    "title": u.get("title") or "Unit Motor",
+                    "buyer": u.get("buyer_note") or f"Serah terima · {u.get('location') or city}",
+                }
+            )
+
+if customer_items:
+    cards = []
+    for item in customer_items:
+        p_url = with_cache_buster(resolve_url(source_url, item.get("photo", "")), published_v)
+        if not p_url:
+            continue
+        c_title = html.escape(item.get("title") or "Serah Terima Unit")
+        c_sub = html.escape(item.get("buyer") or item.get("date") or "Konsumen Pasar Motor Depok")
+        cards.append(
+            f'<div class="handover-card">'
+            f'<img src="{html.escape(p_url)}" alt="{c_title}">'
+            f'<div class="handover-caption"><div class="handover-title">{c_title}</div>'
+            f'<div class="handover-sub">{c_sub}</div></div></div>'
+        )
+    if cards:
+        loop_html = "".join(cards) + "".join(cards)
+        st.markdown(
+            f"""
+            <section class="customer-panel">
+              <div class="customer-head">
+                <h2>Galeri Konsumen &amp; Serah Terima</h2>
+                <span>Arahkan kursor untuk menjeda · Geser otomatis tanpa batas</span>
+              </div>
+              <div class="marquee-viewport">
+                <div class="marquee-track">
+                  {loop_html}
+                </div>
+              </div>
+            </section>
+            """,
+            unsafe_allow_html=True,
+        )
 
 st.markdown("</div>", unsafe_allow_html=True)
