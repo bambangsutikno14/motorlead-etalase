@@ -236,7 +236,6 @@ tagline = dealer.get("tagline") or "Jual Beli Motor Transparan, Bukan Akal-Akala
 city = dealer.get("city") or "Depok"
 dealer_address = dealer.get("address") or DEFAULT_ADDRESS
 
-# Selalu pakai banner & logo terbaru dari catalog.json (BANNER_CLEAN_URL sengaja diabaikan)
 banner_url = with_cache_buster(resolve_url(source_url, dealer.get("banner_url", "")), published_v)
 logo_url = with_cache_buster(resolve_url(source_url, dealer.get("logo_url", "")), published_v)
 
@@ -249,13 +248,14 @@ st.markdown(
         --surface-2: #1a2130;
         --line: #273244;
         --ink: #f8fafc;
-        --muted: #cbd5e1;
+        --muted: #e2e8f0;
         --accent: {accent};
       }}
       .stApp {{
         background: var(--bg);
         color: var(--ink);
         font-family: "Inter", system-ui, -apple-system, sans-serif;
+        overflow-x: clip;
       }}
       .stApp::before {{
         content: "";
@@ -274,11 +274,15 @@ st.markdown(
       }}
       [data-testid="stHeader"] {{ background: transparent; }}
 
-      /* Banner solid 100% jelas penuh kiri-kanan dengan identitas floating di depannya */
+      /* Banner full-bleed kiri-kanan tanpa kotak hitam di belakang identitas */
       .oem-hero {{
         position: relative;
-        width: 100%;
-        min-height: 290px;
+        width: 100vw;
+        left: 50%;
+        right: 50%;
+        margin-left: -50vw;
+        margin-right: -50vw;
+        min-height: 300px;
         background: #0d1118;
         border-bottom: 3px solid var(--accent);
         overflow: hidden;
@@ -298,46 +302,40 @@ st.markdown(
         position: relative;
         z-index: 2;
         width: 100%;
-        max-width: 1340px;
+        max-width: 1360px;
         margin: 0 auto;
-        padding: 26px 32px;
+        padding: 28px 36px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 24px;
         flex-wrap: wrap;
       }}
-      .oem-floating-card {{
+      .oem-floating-identity {{
         display: flex;
         align-items: center;
         gap: 22px;
         flex: 1;
         min-width: 320px;
-        background: rgba(11, 14, 19, 0.78);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 18px;
-        padding: 16px 22px;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       }}
       .oem-logo {{
         width: 120px;
         height: 120px;
         border-radius: 18px;
         object-fit: cover;
-        background: #0d1118;
         border: 2px solid var(--accent);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
         flex-shrink: 0;
       }}
       .oem-text-stack {{
         display: flex;
         flex-direction: column;
         gap: 8px;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
       }}
       .oem-title {{
         margin: 0;
-        font-size: 2.5rem;
+        font-size: 2.55rem;
         font-weight: 900;
         letter-spacing: 0.4px;
         color: #ffffff;
@@ -345,14 +343,14 @@ st.markdown(
       }}
       .oem-tagline {{
         margin: 0;
-        font-size: 1.08rem;
-        font-weight: 600;
+        font-size: 1.1rem;
+        font-weight: 700;
         color: var(--accent);
         line-height: 1.25;
       }}
       .oem-address {{
         margin: 0;
-        font-size: 0.92rem;
+        font-size: 0.94rem;
         color: var(--muted);
         line-height: 1.3;
       }}
@@ -361,29 +359,23 @@ st.markdown(
         align-items: center;
         gap: 12px;
         flex-wrap: wrap;
-        background: rgba(11, 14, 19, 0.78);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 16px;
-        padding: 12px 14px;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       }}
       .oem-pill {{
-        background: rgba(19, 24, 34, 0.92);
-        border: 1px solid rgba(245, 158, 11, 0.55);
+        background: rgba(11, 14, 19, 0.72);
+        border: 1px solid rgba(245, 158, 11, 0.75);
         color: #f8fafc;
         padding: 10px 16px;
         border-radius: 10px;
         font-size: 0.92rem;
         font-weight: 700;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
       }}
 
       /* Filter & katalog */
       .catalog-shell {{
-        max-width: 1340px;
+        max-width: 1360px;
         margin: 0 auto;
-        padding: 24px 32px 0 32px;
+        padding: 24px 36px 0 36px;
       }}
       .unit-card {{
         background: var(--surface);
@@ -421,6 +413,7 @@ st.markdown(
         text-decoration: none;
         font-weight: 700;
         border-radius: 10px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       }}
       .wa-cta {{ width: 100%; padding: 10px 14px; font-size: 0.92rem; }}
       .wa-cta-lg {{ width: 100%; padding: 12px 16px; font-size: 1rem; margin-top: 10px; }}
@@ -457,7 +450,7 @@ st.markdown(
     <section class="oem-hero">
       {bg_html}
       <div class="oem-hero-inner">
-        <div class="oem-floating-card">
+        <div class="oem-floating-identity">
           {logo_html}
           <div class="oem-text-stack">
             <h1 class="oem-title">{html.escape(dealer_name)}</h1>
