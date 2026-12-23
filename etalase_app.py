@@ -6,7 +6,7 @@ import urllib.request
 import streamlit as st
 
 st.set_page_config(
-    page_title="PASAR MOTOR DEPOK — Etalase Resmi",
+    page_title="PASAR MOTOR DEPOK — Showroom Resmi",
     page_icon="🏍️",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -95,9 +95,9 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict):
         idx = st.session_state[state_key] % len(photos)
         st.session_state[state_key] = idx
 
-        col_l, col_img, col_r = st.columns([0.9, 10.2, 0.9], vertical_alignment="center")
+        col_l, col_img, col_r = st.columns([0.85, 10.3, 0.85], vertical_alignment="center")
         with col_l:
-            if len(photos) > 1 and st.button("◀", key=f"prev_{uid}", use_container_width=True, help="Foto sebelumnya"):
+            if len(photos) > 1 and st.button("◀", key=f"prev_{uid}", use_container_width=True):
                 st.session_state[state_key] = (idx - 1) % len(photos)
                 st.rerun()
         with col_img:
@@ -105,9 +105,9 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict):
                 f'<div class="modal-frame"><img src="{html.escape(photos[idx])}" alt="{html.escape(title)}"></div>',
                 unsafe_allow_html=True,
             )
-            st.caption(f"Foto {idx + 1} dari {len(photos)} — gunakan tombol ◀ ▶ untuk geser")
+            st.caption(f"Foto {idx + 1} dari {len(photos)}")
         with col_r:
-            if len(photos) > 1 and st.button("▶", key=f"next_{uid}", use_container_width=True, help="Foto berikutnya"):
+            if len(photos) > 1 and st.button("▶", key=f"next_{uid}", use_container_width=True):
                 st.session_state[state_key] = (idx + 1) % len(photos)
                 st.rerun()
     else:
@@ -164,24 +164,25 @@ tagline = dealer.get("tagline") or "Jual Beli Motor Transparan, Bukan Akal-Akala
 city = dealer.get("city") or "Depok"
 banner_url = resolve_url(source_url, dealer.get("banner_url", ""))
 logo_url = resolve_url(source_url, dealer.get("logo_url", ""))
+# Opsional: set BANNER_CLEAN_URL di secrets jika ingin memakai banner khusus tanpa teks
+banner_url = st.secrets.get("BANNER_CLEAN_URL", banner_url)
 
 st.markdown(
     f"""
     <style>
       :root {{
-        --bg: #0c0f14;
-        --surface: #141922;
-        --surface-2: #1b2230;
-        --line: #2a3446;
-        --ink: #f1f5f9;
+        --bg: #0b0e13;
+        --surface: #131822;
+        --surface-2: #1a2130;
+        --line: #273244;
+        --ink: #f8fafc;
         --muted: #94a3b8;
         --accent: {accent};
       }}
-
-      /* Full-bleed layout & layer background otomotif transparan */
       .stApp {{
         background: var(--bg);
         color: var(--ink);
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
       }}
       .stApp::before {{
         content: "";
@@ -189,124 +190,148 @@ st.markdown(
         inset: 0;
         pointer-events: none;
         z-index: 0;
-        opacity: 0.045;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23f59e0b' stroke-width='1.4'%3E%3Ccircle cx='60' cy='140' r='28'/%3E%3Ccircle cx='180' cy='140' r='28'/%3E%3Cpath d='M60 140 L108 92 L156 92 L180 140 M108 92 L128 140'/%3E%3Cpath d='M24 196 L216 196' stroke-dasharray='7 7'/%3E%3C/g%3E%3C/svg%3E");
-        background-repeat: repeat;
+        opacity: 0.04;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23f59e0b' stroke-width='1.3'%3E%3Ccircle cx='60' cy='140' r='28'/%3E%3Ccircle cx='180' cy='140' r='28'/%3E%3Cpath d='M60 140 L108 92 L156 92 L180 140 M108 92 L128 140'/%3E%3Cpath d='M24 196 L216 196' stroke-dasharray='7 7'/%3E%3C/g%3E%3C/svg%3E");
       }}
       .block-container {{
         max-width: 100% !important;
-        padding: 0 0 56px 0 !important;
+        padding: 0 0 64px 0 !important;
         position: relative;
         z-index: 1;
       }}
-      [data-testid="stHeader"] {{
-        background: transparent;
-      }}
+      [data-testid="stHeader"] {{ background: transparent; }}
 
-      /* Banner ala YouTube (penuh kiri-kanan, bersih tanpa menumpuk logo) */
-      .yt-banner-wrap {{
+      /* Hero menyatu penuh kiri-kanan ala OEM showroom */
+      .oem-hero {{
+        position: relative;
         width: 100%;
-        height: 250px;
-        background: #10141b;
+        min-height: 250px;
+        background: #0d1118;
         border-bottom: 3px solid var(--accent);
         overflow: hidden;
+        display: flex;
+        align-items: center;
       }}
-      .yt-banner-wrap img {{
+      .oem-hero-bg {{
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        object-position: center;
-        display: block;
+        object-position: right center;
+        opacity: 0.42;
+        filter: saturate(1.05) contrast(1.06);
       }}
-      .yt-banner-fallback {{
+      .oem-hero-scrim {{
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(11, 14, 19, 0.96) 0%,
+          rgba(11, 14, 19, 0.86) 52%,
+          rgba(11, 14, 19, 0.45) 100%
+        );
+      }}
+      .oem-hero-inner {{
+        position: relative;
+        z-index: 2;
         width: 100%;
-        height: 100%;
-        background: linear-gradient(120deg, #11161f 0%, #1d2533 65%, #2b1f0d 100%);
-      }}
-
-      /* Brand bar terpisah di bawah banner */
-      .yt-brand-shell {{
-        max-width: 1280px;
+        max-width: 1320px;
         margin: 0 auto;
-        padding: 20px 24px 10px 24px;
-      }}
-      .yt-brand-bar {{
+        padding: 28px 32px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
+        gap: 28px;
         flex-wrap: wrap;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 18px 22px;
       }}
-      .yt-brand-left {{
+      .oem-brand-group {{
         display: flex;
         align-items: center;
-        gap: 18px;
-        min-width: 280px;
+        gap: 24px;
         flex: 1;
+        min-width: 300px;
       }}
-      .yt-logo {{
-        width: 84px;
-        height: 84px;
-        border-radius: 14px;
+      .oem-logo {{
+        width: 112px;
+        height: 112px;
+        border-radius: 18px;
         object-fit: contain;
-        background: #0d1117;
+        background: rgba(13, 17, 24, 0.72);
         border: 2px solid var(--accent);
-        padding: 4px;
+        padding: 6px;
         flex-shrink: 0;
       }}
-      .yt-title {{
-        font-size: 1.65rem;
-        font-weight: 800;
-        color: #ffffff;
-        line-height: 1.15;
+      .oem-title {{
         margin: 0;
+        font-size: 2.25rem;
+        font-weight: 900;
+        letter-spacing: 0.4px;
+        color: #ffffff;
+        line-height: 1.08;
       }}
-      .yt-tagline {{
-        color: var(--accent);
+      .oem-tagline {{
+        margin: 6px 0 4px 0;
+        font-size: 1.06rem;
         font-weight: 600;
-        margin: 4px 0;
-        font-size: 0.98rem;
+        color: var(--accent);
       }}
-      .yt-address {{
-        color: var(--muted);
-        font-size: 0.86rem;
+      .oem-address {{
+        font-size: 0.9rem;
+        color: #cbd5e1;
+        line-height: 1.4;
       }}
-      .yt-brand-right {{
+      .oem-actions {{
         display: flex;
         align-items: center;
         gap: 12px;
         flex-wrap: wrap;
       }}
-      .stat-chip {{
-        background: var(--surface-2);
-        border: 1px solid var(--line);
+      .oem-pill {{
+        background: rgba(19, 24, 34, 0.9);
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        color: #f8fafc;
+        padding: 10px 16px;
         border-radius: 10px;
-        padding: 8px 14px;
-        font-size: 0.88rem;
-        color: #e2e8f0;
+        font-size: 0.92rem;
+        font-weight: 700;
       }}
 
-      /* Konten utama */
+      /* Filter bar & katalog */
       .catalog-shell {{
-        max-width: 1280px;
+        max-width: 1320px;
         margin: 0 auto;
-        padding: 8px 24px 0 24px;
+        padding: 24px 32px 0 32px;
       }}
+      .oem-strip {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 18px;
+        margin-bottom: 18px;
+        font-size: 0.88rem;
+        color: #cbd5e1;
+      }}
+      .oem-strip strong {{ color: var(--accent); }}
+
       .unit-card {{
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 14px;
         overflow: hidden;
-        margin-bottom: 18px;
+        margin-bottom: 20px;
+        transition: border-color 0.2s ease;
       }}
+      .unit-card:hover {{ border-color: var(--accent); }}
       .unit-thumb-wrap {{
         aspect-ratio: 4 / 3;
         width: 100%;
-        background: #0e1218;
+        background: #0d1118;
         overflow: hidden;
       }}
       .unit-thumb-wrap img {{
@@ -315,25 +340,11 @@ st.markdown(
         object-fit: cover;
         display: block;
       }}
-      .unit-body {{
-        padding: 14px 16px 10px 16px;
-      }}
-      .unit-title {{
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin-bottom: 4px;
-      }}
-      .unit-price {{
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: var(--accent);
-        margin-bottom: 6px;
-      }}
-      .unit-meta {{
-        font-size: 0.84rem;
-        color: var(--muted);
-      }}
+      .unit-body {{ padding: 14px 16px 10px 16px; }}
+      .unit-title {{ font-size: 1.08rem; font-weight: 700; color: #fff; margin-bottom: 4px; }}
+      .unit-price {{ font-size: 1.32rem; font-weight: 800; color: var(--accent); margin-bottom: 6px; }}
+      .unit-meta {{ font-size: 0.84rem; color: var(--muted); }}
+
       .wa-cta, .wa-cta-lg {{
         display: inline-flex;
         align-items: center;
@@ -343,135 +354,83 @@ st.markdown(
         color: #ffffff !important;
         text-decoration: none;
         font-weight: 700;
-        border-radius: 9px;
+        border-radius: 10px;
       }}
-      .wa-cta {{
-        width: 100%;
-        padding: 9px 12px;
-        font-size: 0.9rem;
-      }}
-      .wa-cta-lg {{
-        width: 100%;
-        padding: 12px 16px;
-        font-size: 1rem;
-        margin-top: 10px;
-      }}
-      .wa-cta:hover, .wa-cta-lg:hover {{
-        background: #15803d;
-      }}
+      .wa-cta {{ width: 100%; padding: 10px 14px; font-size: 0.92rem; }}
+      .wa-cta-lg {{ width: 100%; padding: 12px 16px; font-size: 1rem; margin-top: 10px; }}
+      .wa-cta:hover, .wa-cta-lg:hover {{ background: #15803d; }}
 
-      /* Modal galeri & detail */
       .modal-frame {{
         border-radius: 12px;
         overflow: hidden;
         border: 1px solid var(--line);
         background: #0b0e14;
       }}
-      .modal-frame img {{
-        width: 100%;
-        max-height: 460px;
-        object-fit: contain;
-        display: block;
-      }}
-      .modal-head {{
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 12px;
-        margin: 12px 0;
-        flex-wrap: wrap;
-      }}
-      .modal-title {{
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: #fff;
-      }}
-      .modal-sub {{
-        color: var(--muted);
-        font-size: 0.9rem;
-      }}
-      .modal-price {{
-        font-size: 1.4rem;
-        font-weight: 800;
-        color: var(--accent);
-      }}
-      .spec-grid {{
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 10px;
-        margin-bottom: 12px;
-      }}
-      .spec-item {{
-        background: var(--surface-2);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 10px 12px;
-      }}
-      .spec-item span {{
-        display: block;
-        font-size: 0.78rem;
-        color: var(--muted);
-      }}
-      .spec-item strong {{
-        font-size: 0.95rem;
-        color: #fff;
-      }}
-      .notes-box {{
-        background: #10151d;
-        border-left: 3px solid var(--accent);
-        padding: 12px 14px;
-        border-radius: 8px;
-        color: #e2e8f0;
-        font-size: 0.92rem;
-      }}
+      .modal-frame img {{ width: 100%; max-height: 460px; object-fit: contain; display: block; }}
+      .modal-head {{ display: flex; justify-content: space-between; gap: 12px; margin: 12px 0; flex-wrap: wrap; }}
+      .modal-title {{ font-size: 1.35rem; font-weight: 800; color: #fff; }}
+      .modal-sub {{ color: var(--muted); font-size: 0.9rem; }}
+      .modal-price {{ font-size: 1.45rem; font-weight: 800; color: var(--accent); }}
+      .spec-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }}
+      .spec-item {{ background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }}
+      .spec-item span {{ display: block; font-size: 0.78rem; color: var(--muted); }}
+      .spec-item strong {{ font-size: 0.95rem; color: #fff; }}
+      .notes-box {{ background: #0f141c; border-left: 3px solid var(--accent); padding: 12px 14px; border-radius: 8px; color: #e2e8f0; }}
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# 1. Banner penuh kiri-kanan
-if banner_url:
-    st.markdown(
-        f'<div class="yt-banner-wrap"><img src="{html.escape(banner_url)}" alt="Banner {html.escape(dealer_name)}"></div>',
-        unsafe_allow_html=True,
-    )
-else:
-    st.markdown('<div class="yt-banner-wrap"><div class="yt-banner-fallback"></div></div>', unsafe_allow_html=True)
-
-# 2. Brand bar terpisah ala YouTube (logo + info + WhatsApp)
 logo_html = (
-    f'<img class="yt-logo" src="{html.escape(logo_url)}" alt="Logo {html.escape(dealer_name)}">'
+    f'<img class="oem-logo" src="{html.escape(logo_url)}" alt="Logo {html.escape(dealer_name)}">'
     if logo_url
+    else ""
+)
+bg_html = (
+    f'<img class="oem-hero-bg" src="{html.escape(banner_url)}" alt="Banner motor">'
+    if banner_url
     else ""
 )
 header_wa_href = wa_link(dealer.get("whatsapp") or DEFAULT_WA, dealer_name, "katalog unit motor")
 
 st.markdown(
     f"""
-    <div class="yt-brand-shell">
-      <div class="yt-brand-bar">
-        <div class="yt-brand-left">
+    <section class="oem-hero">
+      {bg_html}
+      <div class="oem-hero-scrim"></div>
+      <div class="oem-hero-inner">
+        <div class="oem-brand-group">
           {logo_html}
           <div>
-            <h1 class="yt-title">{html.escape(dealer_name)}</h1>
-            <div class="yt-tagline">{html.escape(tagline)}</div>
-            <div class="yt-address">{html.escape(DEFAULT_ADDRESS)} · {html.escape(city)}</div>
+            <h1 class="oem-title">{html.escape(dealer_name)}</h1>
+            <div class="oem-tagline">{html.escape(tagline)}</div>
+            <div class="oem-address">{html.escape(DEFAULT_ADDRESS)} · {html.escape(city)}</div>
           </div>
         </div>
-        <div class="yt-brand-right">
-          <div class="stat-chip"><strong>{len(units)}</strong> Unit Ready</div>
-          <a class="wa-cta" style="width:auto;padding:10px 16px;" href="{html.escape(header_wa_href)}" target="_blank" rel="noopener noreferrer">
+        <div class="oem-actions">
+          <div class="oem-pill">{len(units)} Unit Ready</div>
+          <a class="wa-cta" style="width:auto;padding:11px 18px;" href="{html.escape(header_wa_href)}" target="_blank" rel="noopener noreferrer">
             {wa_svg_icon()}<span>Chat WhatsApp Sekarang</span>
           </a>
         </div>
       </div>
+    </section>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown('<div class="catalog-shell">', unsafe_allow_html=True)
+st.markdown(
+    """
+    <div class="oem-strip">
+      <div><strong>INSPEKSI TERBUKA</strong> · Cek fisik, rangka &amp; kelistrikan langsung di lokasi</div>
+      <div><strong>DOKUMEN JELAS</strong> · Posisi BPKB, STNK &amp; pajak disampaikan apa adanya</div>
+      <div><strong>LAYANAN</strong> · 08986060661 (Tugu, Cimanggis, Depok)</div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# 3. Filter & sorting
-st.markdown('<div class="catalog-shell">', unsafe_allow_html=True)
 f1, f2, f3, f4 = st.columns([2.2, 1.2, 1.4, 1.2])
 q = f1.text_input("Cari unit / lokasi", placeholder="Contoh: Beat, Vario, Xmax, Depok...")
 brands = ["Semua"] + sorted({(u.get("brand") or "").strip() for u in units if (u.get("brand") or "").strip()})
