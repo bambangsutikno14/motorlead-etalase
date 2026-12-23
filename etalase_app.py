@@ -81,35 +81,96 @@ def wa_svg_icon() -> str:
 @st.dialog("Detail & Galeri Unit", width="large")
 def open_unit_modal(unit: dict, base_url: str, dealer: dict):
     photos = [resolve_url(base_url, p) for p in (unit.get("photos") or [])[:9]]
-    uid = unit.get("id", "x")
-    state_key = f"modal_photo_idx_{uid}"
-    if state_key not in st.session_state:
-        st.session_state[state_key] = 0
-
+    uid = re.sub(r"\W+", "_", str(unit.get("id") or "x"))
     title = unit.get("title") or "Unit Motor"
     price_str = rupiah(unit.get("price", 0))
     dealer_name = dealer.get("name") or "PASAR MOTOR DEPOK"
     wa_num = unit.get("whatsapp") or dealer.get("whatsapp") or DEFAULT_WA
 
     if photos:
-        idx = st.session_state[state_key] % len(photos)
-        st.session_state[state_key] = idx
-
-        col_l, col_img, col_r = st.columns([0.85, 10.3, 0.85], vertical_alignment="center")
-        with col_l:
-            if len(photos) > 1 and st.button("◀", key=f"prev_{uid}", use_container_width=True):
-                st.session_state[state_key] = (idx - 1) % len(photos)
-                st.rerun()
-        with col_img:
-            st.markdown(
-                f'<div class="modal-frame"><img src="{html.escape(photos[idx])}" alt="{html.escape(title)}"></div>',
-                unsafe_allow_html=True,
-            )
-            st.caption(f"Foto {idx + 1} dari {len(photos)}")
-        with col_r:
-            if len(photos) > 1 and st.button("▶", key=f"next_{uid}", use_container_width=True):
-                st.session_state[state_key] = (idx + 1) % len(photos)
-                st.rerun()
+        default_src = html.escape(photos[0])
+        thumbs_html = "".join(
+            f'<button type="button" class="collage-thumb {"is-active" if idx == 0 else ""}" '
+            f'data-src="{html.escape(p)}" aria-label="Foto {idx + 1}">'
+            f'<img src="{html.escape(p)}" alt="Foto {idx + 1}"></button>'
+            for idx, p in enumerate(photos)
+        )
+        st.components.v1.html(
+            f"""
+            <div class="collage-wrap" id="wrap_{uid}">
+              <div class="collage-main">
+                <img id="main_{uid}" src="{default_src}" alt="{html.escape(title)}">
+              </div>
+              <div class="collage-grid">
+                {thumbs_html}
+              </div>
+            </div>
+            <style>
+              .collage-wrap {{
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                font-family: Inter, system-ui, sans-serif;
+              }}
+              .collage-main {{
+                width: 100%;
+                height: 360px;
+                border-radius: 12px;
+                overflow: hidden;
+                background: #0b0e14;
+                border: 1px solid #273244;
+              }}
+              .collage-main img {{
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                display: block;
+              }}
+              .collage-grid {{
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+                gap: 8px;
+              }}
+              .collage-thumb {{
+                padding: 0;
+                border: 2px solid #273244;
+                border-radius: 8px;
+                overflow: hidden;
+                background: #0b0e14;
+                cursor: pointer;
+                aspect-ratio: 4 / 3;
+                transition: transform 0.15s ease, border-color 0.15s ease;
+              }}
+              .collage-thumb:hover, .collage-thumb.is-active {{
+                border-color: #f59e0b;
+                transform: translateY(-1px);
+              }}
+              .collage-thumb img {{
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+              }}
+            </style>
+            <script>
+              (function() {{
+                const root = document.getElementById("wrap_{uid}");
+                const mainImg = document.getElementById("main_{uid}");
+                if (!root || !mainImg) return;
+                const btns = root.querySelectorAll(".collage-thumb");
+                btns.forEach((btn) => {{
+                  btn.addEventListener("click", () => {{
+                    mainImg.src = btn.getAttribute("data-src");
+                    btns.forEach((b) => b.classList.remove("is-active"));
+                    btn.classList.add("is-active");
+                  }});
+                }});
+              }})();
+            </script>
+            """,
+            height=520,
+            scrolling=False,
+        )
     else:
         st.info("Belum ada foto untuk unit ini.")
 
@@ -162,10 +223,8 @@ accent = dealer.get("accent_hex") or "#f59e0b"
 dealer_name = dealer.get("name") or "PASAR MOTOR DEPOK"
 tagline = dealer.get("tagline") or "Jual Beli Motor Transparan, Bukan Akal-Akalan."
 city = dealer.get("city") or "Depok"
-banner_url = resolve_url(source_url, dealer.get("banner_url", ""))
+banner_url = st.secrets.get("BANNER_CLEAN_URL") or resolve_url(source_url, dealer.get("banner_url", ""))
 logo_url = resolve_url(source_url, dealer.get("logo_url", ""))
-# Opsional: set BANNER_CLEAN_URL di secrets jika ingin memakai banner khusus tanpa teks
-banner_url = st.secrets.get("BANNER_CLEAN_URL", banner_url)
 
 st.markdown(
     f"""
@@ -176,7 +235,7 @@ st.markdown(
         --surface-2: #1a2130;
         --line: #273244;
         --ink: #f8fafc;
-        --muted: #94a3b8;
+        --muted: #cbd5e1;
         --accent: {accent};
       }}
       .stApp {{
@@ -201,11 +260,11 @@ st.markdown(
       }}
       [data-testid="stHeader"] {{ background: transparent; }}
 
-      /* Hero menyatu penuh kiri-kanan ala OEM showroom */
+      /* Hero solid menyatu penuh kiri-kanan */
       .oem-hero {{
         position: relative;
         width: 100%;
-        min-height: 250px;
+        min-height: 255px;
         background: #0d1118;
         border-bottom: 3px solid var(--accent);
         overflow: hidden;
@@ -219,8 +278,7 @@ st.markdown(
         height: 100%;
         object-fit: cover;
         object-position: right center;
-        opacity: 0.42;
-        filter: saturate(1.05) contrast(1.06);
+        opacity: 0.78;
       }}
       .oem-hero-scrim {{
         position: absolute;
@@ -228,58 +286,64 @@ st.markdown(
         background: linear-gradient(
           90deg,
           rgba(11, 14, 19, 0.96) 0%,
-          rgba(11, 14, 19, 0.86) 52%,
-          rgba(11, 14, 19, 0.45) 100%
+          rgba(11, 14, 19, 0.88) 46%,
+          rgba(11, 14, 19, 0.25) 100%
         );
       }}
       .oem-hero-inner {{
         position: relative;
         z-index: 2;
         width: 100%;
-        max-width: 1320px;
+        max-width: 1340px;
         margin: 0 auto;
-        padding: 28px 32px;
+        padding: 26px 32px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 28px;
+        gap: 24px;
         flex-wrap: wrap;
       }}
       .oem-brand-group {{
         display: flex;
         align-items: center;
-        gap: 24px;
+        gap: 22px;
         flex: 1;
-        min-width: 300px;
+        min-width: 320px;
       }}
       .oem-logo {{
-        width: 112px;
-        height: 112px;
+        width: 120px;
+        height: 120px;
         border-radius: 18px;
-        object-fit: contain;
-        background: rgba(13, 17, 24, 0.72);
+        object-fit: cover;
+        background: #0d1118;
         border: 2px solid var(--accent);
-        padding: 6px;
         flex-shrink: 0;
+      }}
+      .oem-text-stack {{
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
       }}
       .oem-title {{
         margin: 0;
-        font-size: 2.25rem;
+        font-size: 2.5rem;
         font-weight: 900;
         letter-spacing: 0.4px;
         color: #ffffff;
-        line-height: 1.08;
+        line-height: 1.05;
       }}
       .oem-tagline {{
-        margin: 6px 0 4px 0;
-        font-size: 1.06rem;
+        margin: 0;
+        font-size: 1.08rem;
         font-weight: 600;
         color: var(--accent);
+        line-height: 1.25;
       }}
       .oem-address {{
-        font-size: 0.9rem;
-        color: #cbd5e1;
-        line-height: 1.4;
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--muted);
+        line-height: 1.3;
       }}
       .oem-actions {{
         display: flex;
@@ -288,8 +352,8 @@ st.markdown(
         flex-wrap: wrap;
       }}
       .oem-pill {{
-        background: rgba(19, 24, 34, 0.9);
-        border: 1px solid rgba(245, 158, 11, 0.45);
+        background: rgba(19, 24, 34, 0.92);
+        border: 1px solid rgba(245, 158, 11, 0.55);
         color: #f8fafc;
         padding: 10px 16px;
         border-radius: 10px;
@@ -297,28 +361,12 @@ st.markdown(
         font-weight: 700;
       }}
 
-      /* Filter bar & katalog */
+      /* Filter & katalog */
       .catalog-shell {{
-        max-width: 1320px;
+        max-width: 1340px;
         margin: 0 auto;
         padding: 24px 32px 0 32px;
       }}
-      .oem-strip {{
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 12px 18px;
-        margin-bottom: 18px;
-        font-size: 0.88rem;
-        color: #cbd5e1;
-      }}
-      .oem-strip strong {{ color: var(--accent); }}
-
       .unit-card {{
         background: var(--surface);
         border: 1px solid var(--line);
@@ -343,7 +391,7 @@ st.markdown(
       .unit-body {{ padding: 14px 16px 10px 16px; }}
       .unit-title {{ font-size: 1.08rem; font-weight: 700; color: #fff; margin-bottom: 4px; }}
       .unit-price {{ font-size: 1.32rem; font-weight: 800; color: var(--accent); margin-bottom: 6px; }}
-      .unit-meta {{ font-size: 0.84rem; color: var(--muted); }}
+      .unit-meta {{ font-size: 0.84rem; color: #94a3b8; }}
 
       .wa-cta, .wa-cta-lg {{
         display: inline-flex;
@@ -360,20 +408,13 @@ st.markdown(
       .wa-cta-lg {{ width: 100%; padding: 12px 16px; font-size: 1rem; margin-top: 10px; }}
       .wa-cta:hover, .wa-cta-lg:hover {{ background: #15803d; }}
 
-      .modal-frame {{
-        border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid var(--line);
-        background: #0b0e14;
-      }}
-      .modal-frame img {{ width: 100%; max-height: 460px; object-fit: contain; display: block; }}
       .modal-head {{ display: flex; justify-content: space-between; gap: 12px; margin: 12px 0; flex-wrap: wrap; }}
       .modal-title {{ font-size: 1.35rem; font-weight: 800; color: #fff; }}
-      .modal-sub {{ color: var(--muted); font-size: 0.9rem; }}
+      .modal-sub {{ color: #94a3b8; font-size: 0.9rem; }}
       .modal-price {{ font-size: 1.45rem; font-weight: 800; color: var(--accent); }}
       .spec-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }}
       .spec-item {{ background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }}
-      .spec-item span {{ display: block; font-size: 0.78rem; color: var(--muted); }}
+      .spec-item span {{ display: block; font-size: 0.78rem; color: #94a3b8; }}
       .spec-item strong {{ font-size: 0.95rem; color: #fff; }}
       .notes-box {{ background: #0f141c; border-left: 3px solid var(--accent); padding: 12px 14px; border-radius: 8px; color: #e2e8f0; }}
     </style>
@@ -401,7 +442,7 @@ st.markdown(
       <div class="oem-hero-inner">
         <div class="oem-brand-group">
           {logo_html}
-          <div>
+          <div class="oem-text-stack">
             <h1 class="oem-title">{html.escape(dealer_name)}</h1>
             <div class="oem-tagline">{html.escape(tagline)}</div>
             <div class="oem-address">{html.escape(DEFAULT_ADDRESS)} · {html.escape(city)}</div>
@@ -420,16 +461,6 @@ st.markdown(
 )
 
 st.markdown('<div class="catalog-shell">', unsafe_allow_html=True)
-st.markdown(
-    """
-    <div class="oem-strip">
-      <div><strong>INSPEKSI TERBUKA</strong> · Cek fisik, rangka &amp; kelistrikan langsung di lokasi</div>
-      <div><strong>DOKUMEN JELAS</strong> · Posisi BPKB, STNK &amp; pajak disampaikan apa adanya</div>
-      <div><strong>LAYANAN</strong> · 08986060661 (Tugu, Cimanggis, Depok)</div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
 
 f1, f2, f3, f4 = st.columns([2.2, 1.2, 1.4, 1.2])
 q = f1.text_input("Cari unit / lokasi", placeholder="Contoh: Beat, Vario, Xmax, Depok...")
