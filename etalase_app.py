@@ -111,7 +111,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
               <div class="collage-main">
                 <img id="main_{uid}" src="{default_src}" alt="{html.escape(title)}">
               </div>
-              <div class="collage-grid">
+              <div class="collage-grid" id="grid_{uid}">
                 {thumbs_html}
               </div>
             </div>
@@ -124,7 +124,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
               }}
               .collage-main {{
                 width: 100%;
-                height: 360px;
+                height: 320px;
                 border-radius: 12px;
                 overflow: hidden;
                 background: #0b0e14;
@@ -138,8 +138,12 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
               }}
               .collage-grid {{
                 display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+                grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
                 gap: 8px;
+                max-height: 220px;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-right: 4px;
               }}
               .collage-thumb {{
                 padding: 0;
@@ -148,6 +152,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 overflow: hidden;
                 background: #0b0e14;
                 cursor: pointer;
+                touch-action: manipulation;
                 aspect-ratio: 4 / 3;
                 transition: transform 0.15s ease, border-color 0.15s ease;
               }}
@@ -160,6 +165,13 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 height: 100%;
                 object-fit: cover;
                 display: block;
+              }}
+              @media (max-width: 768px) {{
+                .collage-main {{ height: 240px; }}
+                .collage-grid {{
+                  grid-template-columns: repeat(3, minmax(0, 1fr));
+                  max-height: 250px;
+                }}
               }}
             </style>
             <script>
@@ -178,8 +190,8 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
               }})();
             </script>
             """,
-            height=520,
-            scrolling=False,
+            height=620,
+            scrolling=True,
         )
     else:
         st.info("Belum ada foto untuk unit ini.")
@@ -277,12 +289,13 @@ st.markdown(
       /* Banner full-bleed kiri-kanan tanpa kotak hitam di belakang identitas */
       .oem-hero {{
         position: relative;
-        width: 100vw;
-        left: 50%;
-        right: 50%;
-        margin-left: -50vw;
-        margin-right: -50vw;
-        min-height: 300px;
+        width: 100% !important;
+        max-width: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        min-height: 290px;
         background: #0d1118;
         border-bottom: 3px solid var(--accent);
         overflow: hidden;
@@ -292,8 +305,8 @@ st.markdown(
       .oem-hero-bg {{
         position: absolute;
         inset: 0;
-        width: 100%;
-        height: 100%;
+        width: 100% !important;
+        height: 100% !important;
         object-fit: cover;
         object-position: center center;
         opacity: 1;
@@ -428,6 +441,18 @@ st.markdown(
       .spec-item span {{ display: block; font-size: 0.78rem; color: #94a3b8; }}
       .spec-item strong {{ font-size: 0.95rem; color: #fff; }}
       .notes-box {{ background: #0f141c; border-left: 3px solid var(--accent); padding: 12px 14px; border-radius: 8px; color: #e2e8f0; }}
+
+      @media (max-width: 768px) {{
+        .oem-hero {{ min-height: 220px; }}
+        .oem-hero-inner {{ padding: 16px 14px !important; gap: 12px !important; }}
+        .oem-floating-identity {{ min-width: 0 !important; width: 100%; gap: 12px !important; }}
+        .oem-logo {{ width: 68px !important; height: 68px !important; border-radius: 12px !important; }}
+        .oem-title {{ font-size: 1.35rem !important; }}
+        .oem-tagline {{ font-size: 0.9rem !important; }}
+        .oem-address {{ font-size: 0.78rem !important; }}
+        .oem-actions {{ width: 100%; justify-content: flex-start; }}
+        .catalog-shell {{ padding: 14px 12px 0 12px !important; }}
+      }}
     </style>
     """,
     unsafe_allow_html=True,
