@@ -16,15 +16,15 @@ DEFAULT_WA = "628986060661"
 DEFAULT_ADDRESS = "Jl. H. Rijin No. 47B RT. 003 RW. 011, Tugu, Cimanggis, Depok, Jawa Barat 16451"
 
 WALKAROUND_SLOTS = [
-    "Depan",
-    "Belakang",
-    "Kanan",
-    "Kiri",
-    "Speedometer/KM",
+    "1",
+    "2",
+    "3",
+    "4",
+    "Speedometer",
     "Mesin/CVT",
     "Ban/Velg",
     "BPKB/STNK",
-    "Detail/Minus",
+    "Detail",
 ]
 
 
@@ -398,16 +398,21 @@ st.markdown(
       .block-container {{
         max-width: 100% !important;
         padding: 0 0 32px 0 !important;
+        margin: 0 !important;
         position: relative;
         z-index: 1;
       }}
       [data-testid="stHeader"] {{ background: transparent; }}
 
+      /* Panel hero/banner full-bleed tanpa margin samping */
       .oem-hero {{
         position: relative;
-        width: 100%;
-        min-height: 170px;
-        max-height: 205px;
+        width: 100vw;
+        max-width: 100%;
+        min-height: 176px;
+        max-height: 210px;
+        margin: 0;
+        padding: 0;
         background: #0d1118;
         border-bottom: 3px solid var(--accent);
         overflow: hidden;
@@ -427,52 +432,81 @@ st.markdown(
         content: "";
         position: absolute;
         inset: 0;
-        background: linear-gradient(90deg, rgba(11,14,19,0.78) 0%, rgba(11,14,19,0.42) 60%, rgba(11,14,19,0.75) 100%);
+        background: linear-gradient(90deg, rgba(11,14,19,0.68) 0%, rgba(11,14,19,0.28) 55%, rgba(11,14,19,0.64) 100%);
         pointer-events: none;
       }}
       .oem-hero-inner {{
         position: relative;
         z-index: 2;
         width: 100%;
-        max-width: 1380px;
-        margin: 0 auto;
-        padding: 14px 28px;
+        margin: 0;
+        padding: 14px 24px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
+        gap: 18px;
         flex-wrap: wrap;
       }}
       .oem-floating-identity {{
         display: flex;
         align-items: center;
-        gap: 16px;
+        gap: 18px;
         flex: 1;
         min-width: 280px;
       }}
+      .oem-logo-stage {{
+        width: 108px;
+        height: 108px;
+        perspective: 900px;
+        flex-shrink: 0;
+      }}
       .oem-logo {{
-        width: 78px;
-        height: 78px;
-        border-radius: 14px;
+        width: 100%;
+        height: 100%;
+        border-radius: 16px;
         object-fit: cover;
         border: 2px solid var(--accent);
-        flex-shrink: 0;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+        transform-style: preserve-3d;
+        animation: logo-spin-3d 12s ease-in-out infinite;
+        display: block;
+      }}
+      @keyframes logo-spin-3d {{
+        0%, 100% {{ transform: rotateY(0deg); }}
+        25% {{ transform: rotateY(22deg); }}
+        50% {{ transform: rotateY(0deg); }}
+        75% {{ transform: rotateY(-22deg); }}
+      }}
+      @media (prefers-reduced-motion: reduce) {{
+        .oem-logo {{ animation: none; }}
       }}
       .oem-text-stack {{
         display: flex;
         flex-direction: column;
-        gap: 3px;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+        gap: 1px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
       }}
       .oem-title {{
         margin: 0;
-        font-size: 1.95rem;
+        font-size: 2.02rem;
         font-weight: 900;
         color: #ffffff;
-        line-height: 1.08;
+        line-height: 1.02;
+        letter-spacing: -0.01em;
       }}
-      .oem-tagline {{ font-size: 0.98rem; font-weight: 700; color: var(--accent); }}
-      .oem-address {{ font-size: 0.84rem; color: var(--muted); }}
+      .oem-tagline {{
+        margin: 0;
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: var(--accent);
+        line-height: 1.12;
+      }}
+      .oem-address {{
+        margin: 0;
+        font-size: 0.83rem;
+        color: var(--muted);
+        line-height: 1.14;
+      }}
       .oem-actions {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
       .oem-pill {{
         background: rgba(11, 14, 19, 0.82);
@@ -490,7 +524,7 @@ st.markdown(
         padding: 12px 28px 0 28px;
       }}
 
-      /* Kartu unit 3 kolom (otomatis turun ke baris berikutnya saat unit banyak) */
+      /* Kartu unit 3 kolom */
       .unit-card {{
         background: var(--surface);
         border: 1px solid var(--line);
@@ -622,10 +656,11 @@ st.markdown(
       .notes-box {{ background: #0f141c; border-left: 3px solid var(--accent); padding: 9px 12px; border-radius: 8px; color: #e2e8f0; font-size: 0.88rem; }}
 
       @media (max-width: 768px) {{
-        .oem-hero {{ min-height: 132px; max-height: 165px; }}
-        .oem-hero-inner {{ padding: 10px 12px; gap: 8px; }}
-        .oem-logo {{ width: 52px; height: 52px; border-radius: 10px; }}
-        .oem-title {{ font-size: 1.18rem; }}
+        .oem-hero {{ min-height: 136px; max-height: 170px; }}
+        .oem-hero-inner {{ padding: 10px 14px; gap: 10px; }}
+        .oem-logo-stage {{ width: 68px; height: 68px; }}
+        .oem-logo {{ border-radius: 12px; }}
+        .oem-title {{ font-size: 1.24rem; }}
         .oem-tagline {{ font-size: 0.78rem; }}
         .oem-address {{ display: none; }}
         .catalog-shell {{ padding: 8px 10px 0 10px; }}
@@ -637,7 +672,7 @@ st.markdown(
 )
 
 logo_html = (
-    f'<img class="oem-logo" src="{html.escape(logo_url)}" alt="Logo {html.escape(dealer_name)}">'
+    f'<div class="oem-logo-stage"><img class="oem-logo" src="{html.escape(logo_url)}" alt="Logo {html.escape(dealer_name)}"></div>'
     if logo_url
     else ""
 )
@@ -780,7 +815,6 @@ else:
                 if st.button("Detail & Galeri", key=f"detail_{u.get('id', i)}", use_container_width=True):
                     open_unit_modal(u, source_url, dealer, published_v)
 
-# Panel Galeri Konsumen berukuran kecil di bagian bawah dashboard
 customer_items = list(data.get("customer_gallery") or data.get("sold_deliveries") or [])
 g_cards = []
 for item in customer_items:
