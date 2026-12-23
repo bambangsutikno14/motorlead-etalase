@@ -20,11 +20,11 @@ WALKAROUND_SLOTS = [
     "Belakang",
     "Kanan",
     "Kiri",
-    "Speedometer/KM",
+    "Speedometer",
     "Mesin/CVT",
     "Ban/Velg",
     "BPKB/STNK",
-    "Detail/Minus",
+    "Detail",
 ]
 
 
@@ -103,7 +103,7 @@ def wa_link(phone: str, dealer_name: str, unit_title: str, price_text: str = "",
 
 def wa_svg_icon() -> str:
     return (
-        '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
         '<path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.86 11.86 0 0 0 5.74 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.46-8.42zm-8.45 18.37h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.89-9.9 9.89zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>'
         "</svg>"
     )
@@ -161,6 +161,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
             </div>
             <style>
               * {{ box-sizing: border-box; }}
+              body {{ margin: 0; background: transparent; }}
               .gallery-2col {{
                 display: grid;
                 grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -173,7 +174,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 grid-template-columns: repeat(3, minmax(0, 1fr));
                 grid-template-rows: repeat(3, minmax(0, 1fr));
                 gap: 6px;
-                align-content: start;
+                align-content: stretch;
               }}
               .collage-thumb {{
                 position: relative;
@@ -185,7 +186,8 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 cursor: pointer;
                 touch-action: manipulation;
                 width: 100%;
-                aspect-ratio: 1 / 1;
+                height: 100%;
+                min-height: 92px;
               }}
               .collage-thumb:hover, .collage-thumb.is-active {{
                 border-color: #f59e0b;
@@ -194,14 +196,15 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 width: 100%;
                 height: 100%;
                 object-fit: cover;
+                object-position: center;
                 display: block;
               }}
               .collage-empty {{
                 position: relative;
-                border: 1px dashed #1e293b;
+                border: 1px dashed #273244;
                 border-radius: 8px;
-                background: rgba(15, 20, 28, 0.55);
-                aspect-ratio: 1 / 1;
+                background: rgba(15, 20, 28, 0.72);
+                min-height: 92px;
               }}
               .slot-label {{
                 position: absolute;
@@ -212,7 +215,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 font-size: 9.5px;
                 font-weight: 700;
                 color: #f8fafc;
-                background: rgba(11, 14, 19, 0.8);
+                background: rgba(11, 14, 19, 0.84);
                 text-align: center;
                 white-space: nowrap;
                 overflow: hidden;
@@ -221,20 +224,18 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
               .collage-main {{
                 position: relative;
                 width: 100%;
-                min-height: 380px;
-                max-height: 520px;
+                height: 100%;
+                min-height: 360px;
                 border-radius: 12px;
                 overflow: hidden;
                 background: #0b0e14;
                 border: 1px solid #273244;
-                display: flex;
-                align-items: center;
-                justify-content: center;
               }}
               .collage-main img {{
                 width: 100%;
                 height: 100%;
-                object-fit: contain;
+                object-fit: cover;
+                object-position: center;
                 display: block;
               }}
               .sold-stamp-lg {{
@@ -247,8 +248,8 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 font-size: 3.4rem;
                 font-weight: 900;
                 letter-spacing: 0.14em;
-                color: rgba(239, 68, 68, 0.42);
-                border: 6px solid rgba(239, 68, 68, 0.42);
+                color: rgba(239, 68, 68, 0.45);
+                border: 6px solid rgba(239, 68, 68, 0.45);
                 border-radius: 14px;
                 transform: rotate(-22deg) scale(0.88);
                 text-transform: uppercase;
@@ -258,9 +259,9 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 position: absolute;
                 right: 10px;
                 bottom: 10px;
-                background: rgba(11, 14, 19, 0.82);
+                background: rgba(11, 14, 19, 0.84);
                 color: #f8fafc;
-                border: 1px solid rgba(245, 158, 11, 0.65);
+                border: 1px solid rgba(245, 158, 11, 0.7);
                 padding: 4px 10px;
                 border-radius: 999px;
                 font-size: 12px;
@@ -273,12 +274,15 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 }}
                 .collage-main {{
                   order: 1;
-                  min-height: 250px;
-                  max-height: 340px;
+                  min-height: 240px;
+                  height: 240px;
                 }}
                 .collage-grid {{
                   order: 2;
                   gap: 6px;
+                }}
+                .collage-thumb, .collage-empty {{
+                  min-height: 76px;
                 }}
                 .sold-stamp-lg {{
                   font-size: 2.2rem;
@@ -304,7 +308,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
               }})();
             </script>
             """,
-            height=560,
+            height=450,
             scrolling=False,
         )
     else:
@@ -405,12 +409,7 @@ st.markdown(
       .oem-hero {{
         position: relative;
         width: 100% !important;
-        max-width: 100% !important;
-        left: 0 !important;
-        right: 0 !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        min-height: 290px;
+        min-height: 260px;
         background: #0d1118;
         border-bottom: 3px solid var(--accent);
         overflow: hidden;
@@ -424,7 +423,6 @@ st.markdown(
         height: 100% !important;
         object-fit: cover;
         object-position: center center;
-        opacity: 1;
       }}
       .oem-hero-inner {{
         position: relative;
@@ -432,24 +430,24 @@ st.markdown(
         width: 100%;
         max-width: 1360px;
         margin: 0 auto;
-        padding: 28px 36px;
+        padding: 24px 32px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 24px;
+        gap: 20px;
         flex-wrap: wrap;
       }}
       .oem-floating-identity {{
         display: flex;
         align-items: center;
-        gap: 22px;
+        gap: 20px;
         flex: 1;
-        min-width: 320px;
+        min-width: 300px;
       }}
       .oem-logo {{
-        width: 120px;
-        height: 120px;
-        border-radius: 18px;
+        width: 104px;
+        height: 104px;
+        border-radius: 16px;
         object-fit: cover;
         border: 2px solid var(--accent);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
@@ -458,72 +456,56 @@ st.markdown(
       .oem-text-stack {{
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 6px;
         text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
       }}
       .oem-title {{
         margin: 0;
-        font-size: 2.55rem;
+        font-size: 2.35rem;
         font-weight: 900;
-        letter-spacing: 0.4px;
         color: #ffffff;
         line-height: 1.05;
       }}
-      .oem-tagline {{
-        margin: 0;
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: var(--accent);
-        line-height: 1.25;
-      }}
-      .oem-address {{
-        margin: 0;
-        font-size: 0.94rem;
-        color: var(--muted);
-        line-height: 1.3;
-      }}
-      .oem-actions {{
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-      }}
+      .oem-tagline {{ font-size: 1.05rem; font-weight: 700; color: var(--accent); }}
+      .oem-address {{ font-size: 0.9rem; color: var(--muted); }}
+      .oem-actions {{ display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }}
       .oem-pill {{
-        background: rgba(11, 14, 19, 0.72);
+        background: rgba(11, 14, 19, 0.78);
         border: 1px solid rgba(245, 158, 11, 0.75);
         color: #f8fafc;
         padding: 10px 16px;
         border-radius: 10px;
-        font-size: 0.92rem;
+        font-size: 0.9rem;
         font-weight: 700;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
       }}
 
       .catalog-shell {{
         max-width: 1360px;
         margin: 0 auto;
-        padding: 24px 36px 0 36px;
+        padding: 18px 32px 0 32px;
       }}
+
+      /* Satu kartu utuh — tidak ada wrapper terpisah yang memicu ruang kosong */
       .unit-card {{
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 14px;
         overflow: hidden;
-        margin-bottom: 20px;
-        transition: border-color 0.2s ease;
+        margin-bottom: 10px;
       }}
       .unit-card:hover {{ border-color: var(--accent); }}
-      .unit-thumb-wrap {{
+      .unit-thumb {{
         position: relative;
-        aspect-ratio: 1 / 1;
         width: 100%;
+        aspect-ratio: 4 / 3;
         background: #0d1118;
         overflow: hidden;
       }}
-      .unit-thumb-wrap img {{
+      .unit-thumb img {{
         width: 100%;
         height: 100%;
         object-fit: cover;
+        object-position: center;
         display: block;
       }}
       .sold-watermark {{
@@ -536,45 +518,43 @@ st.markdown(
         background: rgba(11, 14, 19, 0.34);
       }}
       .sold-watermark span {{
-        font-size: 2.3rem;
+        font-size: 2.1rem;
         font-weight: 900;
         letter-spacing: 0.16em;
-        color: rgba(248, 113, 113, 0.58);
-        border: 4px solid rgba(248, 113, 113, 0.58);
-        padding: 6px 22px;
+        color: rgba(248, 113, 113, 0.62);
+        border: 4px solid rgba(248, 113, 113, 0.62);
+        padding: 5px 18px;
         border-radius: 12px;
         transform: rotate(-24deg);
         text-transform: uppercase;
-        text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
       }}
-      .unit-body {{ padding: 14px 16px 10px 16px; }}
-      .unit-title {{ font-size: 1.08rem; font-weight: 700; color: #fff; margin-bottom: 4px; }}
-      .unit-price {{ font-size: 1.32rem; font-weight: 800; color: var(--accent); margin-bottom: 6px; }}
-      .unit-meta {{ font-size: 0.84rem; color: #94a3b8; }}
+      .unit-body {{ padding: 12px 14px; }}
+      .unit-title {{ font-size: 1.04rem; font-weight: 700; color: #fff; margin-bottom: 3px; }}
+      .unit-price {{ font-size: 1.26rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }}
+      .unit-meta {{ font-size: 0.82rem; color: #94a3b8; }}
 
       .wa-cta, .wa-cta-lg {{
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 7px;
         background: #16a34a;
         color: #ffffff !important;
         text-decoration: none;
         font-weight: 700;
         border-radius: 10px;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       }}
-      .wa-cta {{ width: 100%; padding: 10px 14px; font-size: 0.92rem; }}
+      .wa-cta {{ width: 100%; padding: 9px 12px; font-size: 0.9rem; }}
       .wa-cta-lg {{ width: 100%; padding: 12px 16px; font-size: 1rem; margin-top: 10px; }}
       .wa-cta:hover, .wa-cta-lg:hover {{ background: #15803d; }}
 
-      /* Galeri Konsumen memanjang 1 kolom & bergeser tanpa batas */
+      /* Panel Galeri Konsumen: selalu tampil, seukuran 1 kolom, bergeser tanpa batas */
       .customer-panel {{
-        margin-top: 18px;
+        margin-top: 22px;
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 14px;
-        padding: 18px 20px;
+        padding: 16px 18px;
         overflow: hidden;
       }}
       .customer-head {{
@@ -582,39 +562,25 @@ st.markdown(
         align-items: baseline;
         justify-content: space-between;
         gap: 12px;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
         flex-wrap: wrap;
       }}
-      .customer-head h2 {{
-        margin: 0;
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: #ffffff;
-      }}
-      .customer-head span {{
-        font-size: 0.86rem;
-        color: #94a3b8;
-      }}
-      .marquee-viewport {{
-        position: relative;
-        width: 100%;
-        overflow: hidden;
-      }}
+      .customer-head h2 {{ margin: 0; font-size: 1.18rem; font-weight: 800; color: #fff; }}
+      .customer-head span {{ font-size: 0.84rem; color: #94a3b8; }}
+      .marquee-viewport {{ width: 100%; overflow: hidden; }}
       .marquee-track {{
         display: flex;
-        gap: 14px;
+        gap: 12px;
         width: max-content;
         animation: marquee-scroll 34s linear infinite;
       }}
-      .marquee-viewport:hover .marquee-track {{
-        animation-play-state: paused;
-      }}
+      .marquee-viewport:hover .marquee-track {{ animation-play-state: paused; }}
       @keyframes marquee-scroll {{
         0% {{ transform: translateX(0); }}
         100% {{ transform: translateX(-50%); }}
       }}
       .handover-card {{
-        flex: 0 0 260px;
+        flex: 0 0 240px;
         background: var(--surface-2);
         border: 1px solid var(--line);
         border-radius: 12px;
@@ -622,45 +588,49 @@ st.markdown(
       }}
       .handover-card img {{
         width: 100%;
-        aspect-ratio: 1 / 1;
+        aspect-ratio: 4 / 3;
         object-fit: cover;
         display: block;
       }}
-      .handover-caption {{
-        padding: 10px 12px;
-      }}
-      .handover-title {{
-        font-size: 0.92rem;
+      .handover-blank {{
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: repeating-linear-gradient(
+          -45deg,
+          #131822,
+          #131822 10px,
+          #192130 10px,
+          #192130 20px
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        font-size: 0.8rem;
         font-weight: 700;
-        color: #ffffff;
+        letter-spacing: 0.08em;
       }}
-      .handover-sub {{
-        font-size: 0.78rem;
-        color: #94a3b8;
-        margin-top: 2px;
-      }}
+      .handover-caption {{ padding: 9px 11px; }}
+      .handover-title {{ font-size: 0.9rem; font-weight: 700; color: #fff; }}
+      .handover-sub {{ font-size: 0.76rem; color: #94a3b8; margin-top: 2px; }}
 
-      .modal-head {{ display: flex; justify-content: space-between; gap: 12px; margin: 12px 0; flex-wrap: wrap; }}
-      .modal-title {{ font-size: 1.35rem; font-weight: 800; color: #fff; }}
-      .modal-sub {{ color: #94a3b8; font-size: 0.9rem; }}
-      .modal-price {{ font-size: 1.45rem; font-weight: 800; color: var(--accent); }}
-      .spec-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }}
+      .modal-head {{ display: flex; justify-content: space-between; gap: 12px; margin: 10px 0; flex-wrap: wrap; }}
+      .modal-title {{ font-size: 1.3rem; font-weight: 800; color: #fff; }}
+      .modal-sub {{ color: #94a3b8; font-size: 0.88rem; }}
+      .modal-price {{ font-size: 1.4rem; font-weight: 800; color: var(--accent); }}
+      .spec-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }}
       .spec-item {{ background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }}
-      .spec-item span {{ display: block; font-size: 0.78rem; color: #94a3b8; }}
-      .spec-item strong {{ font-size: 0.95rem; color: #fff; }}
-      .notes-box {{ background: #0f141c; border-left: 3px solid var(--accent); padding: 12px 14px; border-radius: 8px; color: #e2e8f0; }}
+      .spec-item span {{ display: block; font-size: 0.76rem; color: #94a3b8; }}
+      .spec-item strong {{ font-size: 0.94rem; color: #fff; }}
+      .notes-box {{ background: #0f141c; border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 8px; color: #e2e8f0; }}
 
       @media (max-width: 768px) {{
-        .oem-hero {{ min-height: 220px; }}
-        .oem-hero-inner {{ padding: 16px 14px !important; gap: 12px !important; }}
-        .oem-floating-identity {{ min-width: 0 !important; width: 100%; gap: 12px !important; }}
-        .oem-logo {{ width: 68px !important; height: 68px !important; border-radius: 12px !important; }}
-        .oem-title {{ font-size: 1.35rem !important; }}
-        .oem-tagline {{ font-size: 0.9rem !important; }}
-        .oem-address {{ font-size: 0.78rem !important; }}
-        .oem-actions {{ width: 100%; justify-content: flex-start; }}
-        .catalog-shell {{ padding: 14px 12px 0 12px !important; }}
-        .handover-card {{ flex: 0 0 210px; }}
+        .oem-hero {{ min-height: 210px; }}
+        .oem-hero-inner {{ padding: 14px; }}
+        .oem-logo {{ width: 64px; height: 64px; }}
+        .oem-title {{ font-size: 1.3rem; }}
+        .catalog-shell {{ padding: 12px; }}
+        .handover-card {{ flex: 0 0 200px; }}
       }}
     </style>
     """,
@@ -694,7 +664,7 @@ st.markdown(
         </div>
         <div class="oem-actions">
           <div class="oem-pill">{ready_count} Unit Ready</div>
-          <a class="wa-cta" style="width:auto;padding:11px 18px;" href="{html.escape(header_wa_href)}" target="_blank" rel="noopener noreferrer">
+          <a class="wa-cta" style="width:auto;padding:10px 16px;" href="{html.escape(header_wa_href)}" target="_blank" rel="noopener noreferrer">
             {wa_svg_icon()}<span>Chat WhatsApp Sekarang</span>
           </a>
         </div>
@@ -774,35 +744,34 @@ else:
         sold = is_unit_sold(u)
         href = wa_link(wa_num, dealer_name, title, price_str, sold=sold)
 
-        with cols[i % 3]:
-            st.markdown('<div class="unit-card">', unsafe_allow_html=True)
-            st.markdown('<div class="unit-thumb-wrap">', unsafe_allow_html=True)
-            if photos:
-                st.markdown(
-                    f'<img src="{html.escape(photos[0])}" alt="{html.escape(title)}">',
-                    unsafe_allow_html=True,
-                )
-            if sold:
-                st.markdown('<div class="sold-watermark"><span>TERJUAL</span></div>', unsafe_allow_html=True)
-            st.markdown("</div>", unsafe_allow_html=True)
+        thumb_img = (
+            f'<img src="{html.escape(photos[0])}" alt="{html.escape(title)}">'
+            if photos
+            else '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#64748b;">Tanpa Foto</div>'
+        )
+        sold_wm = '<div class="sold-watermark"><span>TERJUAL</span></div>' if sold else ""
+        price_display = f"TERJUAL · {price_str}" if sold else price_str
+        btn_txt = "Unit Serupa" if sold else "WhatsApp"
 
-            price_display = f"TERJUAL · {price_str}" if sold else price_str
+        with cols[i % 3]:
             st.markdown(
                 f"""
-                <div class="unit-body">
-                  <div class="unit-title">{html.escape(title)} · {html.escape(str(u.get('year') or '-'))}</div>
-                  <div class="unit-price">{html.escape(price_display)}</div>
-                  <div class="unit-meta">
-                    {html.escape(u.get('location') or city)} · {html.escape(u.get('documents') or '-')} · {len(photos)}/9 foto
+                <div class="unit-card">
+                  <div class="unit-thumb">
+                    {thumb_img}
+                    {sold_wm}
+                  </div>
+                  <div class="unit-body">
+                    <div class="unit-title">{html.escape(title)} · {html.escape(str(u.get('year') or '-'))}</div>
+                    <div class="unit-price">{html.escape(price_display)}</div>
+                    <div class="unit-meta">{html.escape(u.get('location') or city)} · {html.escape(u.get('documents') or '-')} · {len(photos)}/9 foto</div>
                   </div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-
             c_btn1, c_btn2 = st.columns(2)
             with c_btn1:
-                btn_txt = "Unit Serupa" if sold else "WhatsApp"
                 st.markdown(
                     f'<a class="wa-cta" href="{html.escape(href)}" target="_blank" rel="noopener noreferrer">'
                     f'{wa_svg_icon()}<span>{html.escape(btn_txt)}</span></a>',
@@ -811,53 +780,50 @@ else:
             with c_btn2:
                 if st.button("Detail & Galeri", key=f"detail_{u.get('id', i)}", use_container_width=True):
                     open_unit_modal(u, source_url, dealer, published_v)
-            st.markdown("</div>", unsafe_allow_html=True)
 
-# Panel Galeri Konsumen memanjang 1 kolom di bagian bawah dashboard
+# Panel Galeri Konsumen: selalu tampil di bagian bawah dashboard (kolase blank jika belum ada foto)
 customer_items = list(data.get("customer_gallery") or data.get("sold_deliveries") or [])
-if not customer_items:
-    for u in units:
-        if is_unit_sold(u) and (u.get("photos") or u.get("handover_photo")):
-            photo = u.get("handover_photo") or (u.get("photos") or [""])[0]
-            customer_items.append(
-                {
-                    "photo": photo,
-                    "title": u.get("title") or "Unit Motor",
-                    "buyer": u.get("buyer_note") or f"Serah terima · {u.get('location') or city}",
-                }
-            )
+cards = []
+for item in customer_items:
+    p_url = with_cache_buster(resolve_url(source_url, item.get("photo", "")), published_v)
+    c_title = html.escape(item.get("title") or "Serah Terima Unit")
+    c_sub = html.escape(item.get("buyer") or item.get("date") or "Konsumen Pasar Motor Depok")
+    media_html = (
+        f'<img src="{html.escape(p_url)}" alt="{c_title}">'
+        if p_url
+        else '<div class="handover-blank">SLOT SERAH TERIMA</div>'
+    )
+    cards.append(
+        f'<div class="handover-card">{media_html}'
+        f'<div class="handover-caption"><div class="handover-title">{c_title}</div>'
+        f'<div class="handover-sub">{c_sub}</div></div></div>'
+    )
 
-if customer_items:
-    cards = []
-    for item in customer_items:
-        p_url = with_cache_buster(resolve_url(source_url, item.get("photo", "")), published_v)
-        if not p_url:
-            continue
-        c_title = html.escape(item.get("title") or "Serah Terima Unit")
-        c_sub = html.escape(item.get("buyer") or item.get("date") or "Konsumen Pasar Motor Depok")
+if not cards:
+    for idx in range(6):
         cards.append(
             f'<div class="handover-card">'
-            f'<img src="{html.escape(p_url)}" alt="{c_title}">'
-            f'<div class="handover-caption"><div class="handover-title">{c_title}</div>'
-            f'<div class="handover-sub">{c_sub}</div></div></div>'
+            f'<div class="handover-blank">KOLASE #{idx + 1}</div>'
+            f'<div class="handover-caption"><div class="handover-title">Menunggu Foto Serah Terima</div>'
+            f'<div class="handover-sub">Pasar Motor Depok</div></div></div>'
         )
-    if cards:
-        loop_html = "".join(cards) + "".join(cards)
-        st.markdown(
-            f"""
-            <section class="customer-panel">
-              <div class="customer-head">
-                <h2>Galeri Konsumen &amp; Serah Terima</h2>
-                <span>Arahkan kursor untuk menjeda · Geser otomatis tanpa batas</span>
-              </div>
-              <div class="marquee-viewport">
-                <div class="marquee-track">
-                  {loop_html}
-                </div>
-              </div>
-            </section>
-            """,
-            unsafe_allow_html=True,
-        )
+
+loop_html = "".join(cards) + "".join(cards)
+st.markdown(
+    f"""
+    <section class="customer-panel">
+      <div class="customer-head">
+        <h2>Galeri Konsumen &amp; Serah Terima</h2>
+        <span>Geser otomatis tanpa batas · Hover untuk menjeda</span>
+      </div>
+      <div class="marquee-viewport">
+        <div class="marquee-track">
+          {loop_html}
+        </div>
+      </div>
+    </section>
+    """,
+    unsafe_allow_html=True,
+)
 
 st.markdown("</div>", unsafe_allow_html=True)
