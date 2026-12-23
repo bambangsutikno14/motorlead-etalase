@@ -15,6 +15,18 @@ st.set_page_config(
 DEFAULT_WA = "628986060661"
 DEFAULT_ADDRESS = "Jl. H. Rijin No. 47B RT. 003 RW. 011, Tugu, Cimanggis, Depok, Jawa Barat 16451"
 
+WALKAROUND_SLOTS = [
+    "Depan",
+    "Belakang",
+    "Kanan",
+    "Kiri",
+    "Speedometer/KM",
+    "Mesin/CVT",
+    "Ban/Velg",
+    "BPKB/STNK",
+    "Detail/Minus",
+]
+
 
 def clean_phone(phone: str, fallback: str = DEFAULT_WA) -> str:
     digits = re.sub(r"\D", "", phone or "")
@@ -85,6 +97,13 @@ def wa_svg_icon() -> str:
     )
 
 
+def render_quick_chips() -> str:
+    options = ["Semua", "Matic", "Bebek/Sport", "Pajak Hidup", "< Rp10 Juta"]
+    if hasattr(st, "pills"):
+        return st.pills("Filter cepat", options, default="Semua", key="quick_chip") or "Semua"
+    return st.radio("Filter cepat", options, horizontal=True, key="quick_chip")
+
+
 @st.dialog("Detail & Galeri Unit", width="large")
 def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
     photos = [
@@ -99,32 +118,97 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
 
     if photos:
         default_src = html.escape(photos[0])
+        slots = photos[:9]
         thumbs_html = "".join(
             f'<button type="button" class="collage-thumb {"is-active" if idx == 0 else ""}" '
-            f'data-src="{html.escape(p)}" aria-label="Foto {idx + 1}">'
-            f'<img src="{html.escape(p)}" alt="Foto {idx + 1}"></button>'
-            for idx, p in enumerate(photos)
+            f'data-src="{html.escape(p)}" aria-label="{html.escape(WALKAROUND_SLOTS[idx])}">'
+            f'<img src="{html.escape(p)}" alt="{html.escape(WALKAROUND_SLOTS[idx])}">'
+            f'<span class="slot-label">{html.escape(WALKAROUND_SLOTS[idx])}</span></button>'
+            for idx, p in enumerate(slots)
         )
+        empty_slots = max(0, 9 - len(slots))
+        thumbs_html += "".join(
+            f'<div class="collage-empty" aria-hidden="true">'
+            f'<span class="slot-label">{html.escape(WALKAROUND_SLOTS[len(slots) + j])}</span></div>'
+            for j in range(empty_slots)
+        )
+
         st.components.v1.html(
             f"""
-            <div class="collage-wrap" id="wrap_{uid}">
-              <div class="collage-main">
-                <img id="main_{uid}" src="{default_src}" alt="{html.escape(title)}">
-              </div>
+            <div class="gallery-2col" id="wrap_{uid}">
               <div class="collage-grid" id="grid_{uid}">
                 {thumbs_html}
               </div>
+              <div class="collage-main">
+                <img id="main_{uid}" src="{default_src}" alt="{html.escape(title)}">
+                <div class="collage-badge" id="badge_{uid}">1 / {len(slots)} · {html.escape(WALKAROUND_SLOTS[0])}</div>
+              </div>
             </div>
             <style>
-              .collage-wrap {{
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
+              * {{ box-sizing: border-box; }}
+              .gallery-2col {{
+                display: grid;
+                grid-template-columns: 1fr 1.25fr;
+                gap: 12px;
+                align-items: stretch;
                 font-family: Inter, system-ui, sans-serif;
               }}
-              .collage-main {{
+              .collage-grid {{
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-rows: repeat(3, minmax(0, 1fr));
+                gap: 7px;
+                aspect-ratio: 1 / 1;
+              }}
+              .collage-thumb {{
+                position: relative;
+                padding: 0;
+                border: 2px solid #273244;
+                border-radius: 8px;
+                overflow: hidden;
+                background: #0b0e14;
+                cursor: pointer;
+                touch-action: manipulation;
                 width: 100%;
-                height: 320px;
+                height: 100%;
+                aspect-ratio: 1 / 1;
+              }}
+              .collage-thumb:hover, .collage-thumb.is-active {{
+                border-color: #f59e0b;
+              }}
+              .collage-thumb img {{
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+              }}
+              .collage-empty {{
+                position: relative;
+                border: 1px dashed #1e293b;
+                border-radius: 8px;
+                background: rgba(15, 20, 28, 0.55);
+                aspect-ratio: 1 / 1;
+              }}
+              .slot-label {{
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                padding: 2px 4px;
+                font-size: 10px;
+                font-weight: 700;
+                color: #f8fafc;
+                background: rgba(11, 14, 19, 0.78);
+                text-align: center;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              }}
+              .collage-main {{
+                position: relative;
+                width: 100%;
+                height: 100%;
+                min-height: 300px;
                 border-radius: 12px;
                 overflow: hidden;
                 background: #0b0e14;
@@ -133,65 +217,60 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
               .collage-main img {{
                 width: 100%;
                 height: 100%;
-                object-fit: contain;
-                display: block;
-              }}
-              .collage-grid {{
-                display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-                gap: 8px;
-                max-height: 220px;
-                overflow-y: auto;
-                -webkit-overflow-scrolling: touch;
-                padding-right: 4px;
-              }}
-              .collage-thumb {{
-                padding: 0;
-                border: 2px solid #273244;
-                border-radius: 8px;
-                overflow: hidden;
-                background: #0b0e14;
-                cursor: pointer;
-                touch-action: manipulation;
-                aspect-ratio: 4 / 3;
-                transition: transform 0.15s ease, border-color 0.15s ease;
-              }}
-              .collage-thumb:hover, .collage-thumb.is-active {{
-                border-color: #f59e0b;
-                transform: translateY(-1px);
-              }}
-              .collage-thumb img {{
-                width: 100%;
-                height: 100%;
                 object-fit: cover;
                 display: block;
               }}
+              .collage-badge {{
+                position: absolute;
+                right: 10px;
+                bottom: 10px;
+                background: rgba(11, 14, 19, 0.78);
+                color: #f8fafc;
+                border: 1px solid rgba(245, 158, 11, 0.6);
+                padding: 4px 10px;
+                border-radius: 999px;
+                font-size: 12px;
+                font-weight: 700;
+              }}
               @media (max-width: 768px) {{
-                .collage-main {{ height: 240px; }}
+                .gallery-2col {{
+                  grid-template-columns: 1fr;
+                  gap: 10px;
+                }}
+                .collage-main {{
+                  order: 1;
+                  aspect-ratio: 1 / 1;
+                  min-height: 230px;
+                }}
                 .collage-grid {{
-                  grid-template-columns: repeat(3, minmax(0, 1fr));
-                  max-height: 250px;
+                  order: 2;
+                  aspect-ratio: auto;
+                  grid-template-rows: none;
+                  gap: 6px;
                 }}
               }}
             </style>
             <script>
               (function() {{
+                const labels = {json.dumps(WALKAROUND_SLOTS)};
                 const root = document.getElementById("wrap_{uid}");
                 const mainImg = document.getElementById("main_{uid}");
+                const badge = document.getElementById("badge_{uid}");
                 if (!root || !mainImg) return;
-                const btns = root.querySelectorAll(".collage-thumb");
-                btns.forEach((btn) => {{
+                const btns = Array.from(root.querySelectorAll(".collage-thumb"));
+                btns.forEach((btn, idx) => {{
                   btn.addEventListener("click", () => {{
                     mainImg.src = btn.getAttribute("data-src");
                     btns.forEach((b) => b.classList.remove("is-active"));
                     btn.classList.add("is-active");
+                    if (badge) badge.textContent = (idx + 1) + " / " + btns.length + " · " + (labels[idx] || "");
                   }});
                 }});
               }})();
             </script>
             """,
-            height=620,
-            scrolling=True,
+            height=560,
+            scrolling=False,
         )
     else:
         st.info("Belum ada foto untuk unit ini.")
@@ -286,7 +365,6 @@ st.markdown(
       }}
       [data-testid="stHeader"] {{ background: transparent; }}
 
-      /* Banner full-bleed kiri-kanan tanpa kotak hitam di belakang identitas */
       .oem-hero {{
         position: relative;
         width: 100% !important;
@@ -384,7 +462,6 @@ st.markdown(
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
       }}
 
-      /* Filter & katalog */
       .catalog-shell {{
         max-width: 1360px;
         margin: 0 auto;
@@ -400,7 +477,7 @@ st.markdown(
       }}
       .unit-card:hover {{ border-color: var(--accent); }}
       .unit-thumb-wrap {{
-        aspect-ratio: 4 / 3;
+        aspect-ratio: 1 / 1;
         width: 100%;
         background: #0d1118;
         overflow: hidden;
@@ -480,7 +557,7 @@ st.markdown(
           <div class="oem-text-stack">
             <h1 class="oem-title">{html.escape(dealer_name)}</h1>
             <div class="oem-tagline">{html.escape(tagline)}</div>
-            <div class="oem-address">{html.escape(dealer_address)} · {html.escape(city)}</div>
+            <div class="oem-address">{html.escape(dealer_address)}</div>
           </div>
         </div>
         <div class="oem-actions">
@@ -497,6 +574,7 @@ st.markdown(
 
 st.markdown('<div class="catalog-shell">', unsafe_allow_html=True)
 
+quick_chip = render_quick_chips()
 f1, f2, f3, f4 = st.columns([2.2, 1.2, 1.4, 1.2])
 q = f1.text_input("Cari unit / lokasi", placeholder="Contoh: Beat, Vario, Xmax, Depok...")
 brands = ["Semua"] + sorted({(u.get("brand") or "").strip() for u in units if (u.get("brand") or "").strip()})
@@ -505,6 +583,23 @@ prices = [int(u.get("price") or 0) for u in units] or [10_000_000]
 max_price = max(max(prices), 1_000_000)
 price_limit = f3.slider("Batas harga", min_value=0, max_value=max_price, value=max_price, step=500_000)
 sort_by = f4.selectbox("Urutkan", ["Terbaru", "Harga Terendah", "Harga Tertinggi"])
+
+
+def match_quick_chip(u: dict) -> bool:
+    if quick_chip == "Semua":
+        return True
+    blob = f"{u.get('category','')} {u.get('type','')} {u.get('title','')} {u.get('brand','')}".lower()
+    if quick_chip == "Matic":
+        return any(k in blob for k in ("matic", "beat", "vario", "mio", "nmax", "xmax", "pcx", "scoopy", "fazzio"))
+    if quick_chip == "Bebek/Sport":
+        return any(k in blob for k in ("bebek", "sport", "cs1", "supra", "jupiter", "cbr", "r15", "vixion", "sonic"))
+    if quick_chip == "Pajak Hidup":
+        tax = f"{u.get('tax','')} {u.get('notes','')}".lower()
+        return "hidup" in tax or ("mati" not in tax and "off" not in tax and "telat" not in tax)
+    if quick_chip == "< Rp10 Juta":
+        return int(u.get("price") or 0) < 10_000_000
+    return True
+
 
 filtered = [
     u
@@ -516,6 +611,7 @@ filtered = [
     )
     and (brand_sel == "Semua" or (u.get("brand") or "").strip() == brand_sel)
     and int(u.get("price") or 0) <= price_limit
+    and match_quick_chip(u)
 ]
 
 if sort_by == "Harga Terendah":
