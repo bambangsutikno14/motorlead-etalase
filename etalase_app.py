@@ -41,6 +41,13 @@ def resolve_url(base_catalog_url: str, path_or_url: str) -> str:
     return raw
 
 
+def with_cache_buster(url: str, version: str) -> str:
+    if not url or not version:
+        return url
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}v={urllib.parse.quote(str(version))}"
+
+
 @st.cache_data(ttl=60, show_spinner=False)
 def load_catalog(source: str) -> dict:
     if not source:
@@ -79,8 +86,11 @@ def wa_svg_icon() -> str:
 
 
 @st.dialog("Detail & Galeri Unit", width="large")
-def open_unit_modal(unit: dict, base_url: str, dealer: dict):
-    photos = [resolve_url(base_url, p) for p in (unit.get("photos") or [])[:9]]
+def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
+    photos = [
+        with_cache_buster(resolve_url(base_url, p), version)
+        for p in (unit.get("photos") or [])[:9]
+    ]
     uid = re.sub(r"\W+", "_", str(unit.get("id") or "x"))
     title = unit.get("title") or "Unit Motor"
     price_str = rupiah(unit.get("price", 0))
@@ -219,12 +229,16 @@ if not data:
 
 dealer = data.get("dealer", {})
 units = data.get("units", [])
+published_v = str(data.get("published_at") or "")
 accent = dealer.get("accent_hex") or "#f59e0b"
 dealer_name = dealer.get("name") or "PASAR MOTOR DEPOK"
 tagline = dealer.get("tagline") or "Jual Beli Motor Transparan, Bukan Akal-Akalan."
 city = dealer.get("city") or "Depok"
-banner_url = st.secrets.get("BANNER_CLEAN_URL") or resolve_url(source_url, dealer.get("banner_url", ""))
-logo_url = resolve_url(source_url, dealer.get("logo_url", ""))
+dealer_address = dealer.get("address") or DEFAULT_ADDRESS
+
+# Selalu pakai banner & logo terbaru dari catalog.json (BANNER_CLEAN_URL sengaja diabaikan)
+banner_url = with_cache_buster(resolve_url(source_url, dealer.get("banner_url", "")), published_v)
+logo_url = with_cache_buster(resolve_url(source_url, dealer.get("logo_url", "")), published_v)
 
 st.markdown(
     f"""
@@ -260,11 +274,11 @@ st.markdown(
       }}
       [data-testid="stHeader"] {{ background: transparent; }}
 
-      /* Hero solid menyatu penuh kiri-kanan */
+      /* Banner solid 100% jelas penuh kiri-kanan dengan identitas floating di depannya */
       .oem-hero {{
         position: relative;
         width: 100%;
-        min-height: 255px;
+        min-height: 290px;
         background: #0d1118;
         border-bottom: 3px solid var(--accent);
         overflow: hidden;
@@ -277,18 +291,8 @@ st.markdown(
         width: 100%;
         height: 100%;
         object-fit: cover;
-        object-position: right center;
-        opacity: 0.78;
-      }}
-      .oem-hero-scrim {{
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-          90deg,
-          rgba(11, 14, 19, 0.96) 0%,
-          rgba(11, 14, 19, 0.88) 46%,
-          rgba(11, 14, 19, 0.25) 100%
-        );
+        object-position: center center;
+        opacity: 1;
       }}
       .oem-hero-inner {{
         position: relative;
@@ -303,12 +307,19 @@ st.markdown(
         gap: 24px;
         flex-wrap: wrap;
       }}
-      .oem-brand-group {{
+      .oem-floating-card {{
         display: flex;
         align-items: center;
         gap: 22px;
         flex: 1;
         min-width: 320px;
+        background: rgba(11, 14, 19, 0.78);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 18px;
+        padding: 16px 22px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       }}
       .oem-logo {{
         width: 120px;
@@ -350,6 +361,13 @@ st.markdown(
         align-items: center;
         gap: 12px;
         flex-wrap: wrap;
+        background: rgba(11, 14, 19, 0.78);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 16px;
+        padding: 12px 14px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       }}
       .oem-pill {{
         background: rgba(19, 24, 34, 0.92);
@@ -428,7 +446,7 @@ logo_html = (
     else ""
 )
 bg_html = (
-    f'<img class="oem-hero-bg" src="{html.escape(banner_url)}" alt="Banner motor">'
+    f'<img class="oem-hero-bg" src="{html.escape(banner_url)}" alt="Banner {html.escape(dealer_name)}">'
     if banner_url
     else ""
 )
@@ -438,14 +456,13 @@ st.markdown(
     f"""
     <section class="oem-hero">
       {bg_html}
-      <div class="oem-hero-scrim"></div>
       <div class="oem-hero-inner">
-        <div class="oem-brand-group">
+        <div class="oem-floating-card">
           {logo_html}
           <div class="oem-text-stack">
             <h1 class="oem-title">{html.escape(dealer_name)}</h1>
             <div class="oem-tagline">{html.escape(tagline)}</div>
-            <div class="oem-address">{html.escape(DEFAULT_ADDRESS)} · {html.escape(city)}</div>
+            <div class="oem-address">{html.escape(dealer_address)} · {html.escape(city)}</div>
           </div>
         </div>
         <div class="oem-actions">
@@ -495,7 +512,10 @@ if not filtered:
 else:
     cols = st.columns(3)
     for i, u in enumerate(filtered):
-        photos = [resolve_url(source_url, p) for p in (u.get("photos") or [])[:9]]
+        photos = [
+            with_cache_buster(resolve_url(source_url, p), published_v)
+            for p in (u.get("photos") or [])[:9]
+        ]
         title = u.get("title") or "Unit Motor"
         price_num = int(u.get("price") or 0)
         price_str = rupiah(price_num)
@@ -534,7 +554,7 @@ else:
                 )
             with c_btn2:
                 if st.button("Detail & Galeri", key=f"detail_{u.get('id', i)}", use_container_width=True):
-                    open_unit_modal(u, source_url, dealer)
+                    open_unit_modal(u, source_url, dealer, published_v)
             st.markdown("</div>", unsafe_allow_html=True)
 
 st.markdown("</div>", unsafe_allow_html=True)
