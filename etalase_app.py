@@ -103,7 +103,7 @@ def wa_link(phone: str, dealer_name: str, unit_title: str, price_text: str = "",
 
 def wa_svg_icon() -> str:
     return (
-        '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
         '<path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.86 11.86 0 0 0 5.74 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.46-8.42zm-8.45 18.37h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.89-9.9 9.89zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>'
         "</svg>"
     )
@@ -397,13 +397,12 @@ st.markdown(
       }}
       .block-container {{
         max-width: 100% !important;
-        padding: 0 0 24px 0 !important;
+        padding: 0 0 32px 0 !important;
         position: relative;
         z-index: 1;
       }}
       [data-testid="stHeader"] {{ background: transparent; }}
 
-      /* Panel paling atas lebih ringkas & banner full-bleed auto-crop */
       .oem-hero {{
         position: relative;
         width: 100%;
@@ -488,35 +487,22 @@ st.markdown(
       .catalog-shell {{
         max-width: 1380px;
         margin: 0 auto;
-        padding: 10px 28px 0 28px;
+        padding: 12px 28px 0 28px;
       }}
 
-      /* Panel tengah 3x2 bisa digeser ke samping */
-      .units-3x2-scroll {{
-        display: grid;
-        grid-auto-flow: column;
-        grid-template-rows: repeat(2, auto);
-        grid-auto-columns: calc((100% - 24px) / 3);
-        gap: 12px;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        padding-bottom: 6px;
-        scrollbar-width: thin;
-      }}
+      /* Kartu unit 3 kolom (otomatis turun ke baris berikutnya saat unit banyak) */
       .unit-card {{
-        scroll-snap-align: start;
         background: var(--surface);
         border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: 14px;
         overflow: hidden;
-        display: flex;
-        flex-direction: column;
+        margin-bottom: 14px;
       }}
       .unit-card:hover {{ border-color: var(--accent); }}
       .unit-thumb {{
         position: relative;
         width: 100%;
-        aspect-ratio: 16 / 9;
+        aspect-ratio: 4 / 3;
         background: #0d1118;
         overflow: hidden;
       }}
@@ -537,57 +523,39 @@ st.markdown(
         background: rgba(11, 14, 19, 0.34);
       }}
       .sold-watermark span {{
-        font-size: 1.55rem;
+        font-size: 2.1rem;
         font-weight: 900;
         letter-spacing: 0.16em;
         color: rgba(248, 113, 113, 0.65);
-        border: 3px solid rgba(248, 113, 113, 0.65);
-        padding: 3px 14px;
-        border-radius: 10px;
+        border: 4px solid rgba(248, 113, 113, 0.65);
+        padding: 4px 18px;
+        border-radius: 12px;
         transform: rotate(-22deg);
         text-transform: uppercase;
       }}
-      .unit-body {{ padding: 9px 11px 6px 11px; }}
-      .unit-title {{ font-size: 0.94rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-      .unit-price {{ font-size: 1.08rem; font-weight: 800; color: var(--accent); line-height: 1.2; }}
-      .unit-meta {{ font-size: 0.76rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-      .unit-actions {{
-        display: flex;
-        gap: 6px;
-        padding: 0 11px 9px 11px;
-        align-items: center;
-      }}
-      .unit-detail-btn {{
-        background: var(--surface-2);
-        color: #f8fafc;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 6px 9px;
-        font-size: 0.78rem;
-        font-weight: 700;
-        cursor: pointer;
-        white-space: nowrap;
-      }}
-      .unit-detail-btn:hover {{ border-color: var(--accent); }}
+      .unit-body {{ padding: 12px 14px 10px 14px; }}
+      .unit-title {{ font-size: 1.04rem; font-weight: 700; color: #fff; margin-bottom: 3px; }}
+      .unit-price {{ font-size: 1.28rem; font-weight: 800; color: var(--accent); line-height: 1.2; }}
+      .unit-meta {{ font-size: 0.82rem; color: #94a3b8; margin-top: 3px; }}
 
       .wa-cta, .wa-cta-lg {{
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 5px;
+        gap: 7px;
         background: #16a34a;
         color: #ffffff !important;
         text-decoration: none;
         font-weight: 700;
-        border-radius: 8px;
+        border-radius: 10px;
       }}
-      .wa-cta {{ flex: 1; padding: 6px 10px; font-size: 0.8rem; }}
+      .wa-cta {{ width: 100%; padding: 9px 12px; font-size: 0.9rem; }}
       .wa-cta-lg {{ width: 100%; padding: 11px 16px; font-size: 0.98rem; margin-top: 8px; }}
       .wa-cta:hover, .wa-cta-lg:hover {{ background: #15803d; }}
 
-      /* Panel Galeri Konsumen diperkecil ~50% */
+      /* Panel Galeri Konsumen berukuran kecil */
       .customer-panel {{
-        margin-top: 10px;
+        margin-top: 14px;
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 11px;
@@ -661,10 +629,6 @@ st.markdown(
         .oem-tagline {{ font-size: 0.78rem; }}
         .oem-address {{ display: none; }}
         .catalog-shell {{ padding: 8px 10px 0 10px; }}
-        .units-3x2-scroll {{
-          grid-auto-columns: calc((100% - 10px) / 1.35);
-          gap: 10px;
-        }}
         .handover-card {{ flex: 0 0 110px; }}
       }}
     </style>
@@ -699,7 +663,7 @@ st.markdown(
         </div>
         <div class="oem-actions">
           <div class="oem-pill">{ready_count} Unit Ready</div>
-          <a class="wa-cta" style="flex:0 0 auto;padding:8px 14px;" href="{html.escape(header_wa_href)}" target="_blank" rel="noopener noreferrer">
+          <a class="wa-cta" style="width:auto;padding:8px 14px;" href="{html.escape(header_wa_href)}" target="_blank" rel="noopener noreferrer">
             {wa_svg_icon()}<span>Chat WhatsApp Sekarang</span>
           </a>
         </div>
@@ -763,18 +727,10 @@ elif sort_by == "Harga Tertinggi":
 
 st.caption(f"Menampilkan {len(filtered)} dari {len(units)} unit")
 
-# Sinkronisasi tombol "Detail & Galeri" dari kartu 3x2 ke st.dialog
-qp_unit = st.query_params.get("unit_modal", "")
-if qp_unit:
-    selected = next((u for u in units if str(u.get("id")) == str(qp_unit)), None)
-    if selected:
-        st.query_params.pop("unit_modal", None)
-        open_unit_modal(selected, source_url, dealer, published_v)
-
 if not filtered:
     st.info("Tidak ada unit yang cocok dengan filter saat ini.")
 else:
-    cards_html = []
+    cols = st.columns(3)
     for i, u in enumerate(filtered):
         photos = [
             with_cache_buster(resolve_url(source_url, p), published_v)
@@ -786,39 +742,45 @@ else:
         wa_num = u.get("whatsapp") or dealer.get("whatsapp") or DEFAULT_WA
         sold = is_unit_sold(u)
         href = wa_link(wa_num, dealer_name, title, price_str, sold=sold)
-        uid_raw = html.escape(str(u.get("id", i)))
 
         thumb_img = (
             f'<img src="{html.escape(photos[0])}" alt="{html.escape(title)}">'
             if photos
-            else '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:0.8rem;">Tanpa Foto</div>'
+            else '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#64748b;">Tanpa Foto</div>'
         )
         sold_wm = '<div class="sold-watermark"><span>TERJUAL</span></div>' if sold else ""
         price_display = f"TERJUAL · {price_str}" if sold else price_str
-        btn_txt = "Serupa" if sold else "WhatsApp"
+        btn_txt = "Unit Serupa" if sold else "WhatsApp"
 
-        cards_html.append(
-            f"""
-            <div class="unit-card">
-              <div class="unit-thumb">
-                {thumb_img}
-                {sold_wm}
-              </div>
-              <div class="unit-body">
-                <div class="unit-title">{html.escape(title)} · {html.escape(str(u.get('year') or '-'))}</div>
-                <div class="unit-price">{html.escape(price_display)}</div>
-                <div class="unit-meta">{html.escape(u.get('location') or city)} · {html.escape(u.get('documents') or '-')} · {len(photos)}/9</div>
-              </div>
-              <div class="unit-actions">
-                <a class="wa-cta" href="{html.escape(href)}" target="_blank" rel="noopener noreferrer">{wa_svg_icon()}<span>{html.escape(btn_txt)}</span></a>
-                <button type="button" class="unit-detail-btn" onclick="var u=new URL(window.parent.location.href);u.searchParams.set('unit_modal','{uid_raw}');window.parent.location.assign(u.toString());">Detail &amp; Galeri</button>
-              </div>
-            </div>
-            """
-        )
-    st.markdown(f'<div class="units-3x2-scroll">{"".join(cards_html)}</div>', unsafe_allow_html=True)
+        with cols[i % 3]:
+            st.markdown(
+                f"""
+                <div class="unit-card">
+                  <div class="unit-thumb">
+                    {thumb_img}
+                    {sold_wm}
+                  </div>
+                  <div class="unit-body">
+                    <div class="unit-title">{html.escape(title)} · {html.escape(str(u.get('year') or '-'))}</div>
+                    <div class="unit-price">{html.escape(price_display)}</div>
+                    <div class="unit-meta">{html.escape(u.get('location') or city)} · {html.escape(u.get('documents') or '-')} · {len(photos)}/9 foto</div>
+                  </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            c_btn1, c_btn2 = st.columns(2)
+            with c_btn1:
+                st.markdown(
+                    f'<a class="wa-cta" href="{html.escape(href)}" target="_blank" rel="noopener noreferrer">'
+                    f'{wa_svg_icon()}<span>{html.escape(btn_txt)}</span></a>',
+                    unsafe_allow_html=True,
+                )
+            with c_btn2:
+                if st.button("Detail & Galeri", key=f"detail_{u.get('id', i)}", use_container_width=True):
+                    open_unit_modal(u, source_url, dealer, published_v)
 
-# Panel Galeri Konsumen diperkecil ~50% di bagian bawah dashboard
+# Panel Galeri Konsumen berukuran kecil di bagian bawah dashboard
 customer_items = list(data.get("customer_gallery") or data.get("sold_deliveries") or [])
 g_cards = []
 for item in customer_items:
