@@ -16,15 +16,15 @@ DEFAULT_WA = "628986060661"
 DEFAULT_ADDRESS = "Jl. H. Rijin No. 47B RT. 003 RW. 011, Tugu, Cimanggis, Depok, Jawa Barat 16451"
 
 WALKAROUND_SLOTS = [
-    "1",
-    "2",
-    "3",
-    "4",
-    "Speedometer",
+    "Depan",
+    "Belakang",
+    "Kanan",
+    "Kiri",
+    "Speedometer/KM",
     "Mesin/CVT",
     "Ban/Velg",
     "BPKB/STNK",
-    "Detail",
+    "Detail/Minus",
 ]
 
 
