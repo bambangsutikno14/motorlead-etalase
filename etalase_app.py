@@ -15,17 +15,7 @@ st.set_page_config(
 DEFAULT_WA = "628986060661"
 DEFAULT_ADDRESS = "Jl. H. Rijin No. 47B RT. 003 RW. 011, Tugu, Cimanggis, Depok, Jawa Barat 16451"
 
-WALKAROUND_SLOTS = [
-    "Depan",
-    "Belakang",
-    "Kanan",
-    "Kiri",
-    "Speedometer/KM",
-    "Mesin/CVT",
-    "Ban/Velg",
-    "BPKB/STNK",
-    "Detail/Minus",
-]
+WALKAROUND_SLOTS = [str(i) for i in range(1, 10)]
 
 
 def clean_phone(phone: str, fallback: str = DEFAULT_WA) -> str:
@@ -43,13 +33,9 @@ def resolve_url(base_catalog_url: str, path_or_url: str) -> str:
         return raw
     rel = raw.lstrip("/")
     if base_catalog_url.startswith("http://") or base_catalog_url.startswith("https://"):
-        if "/catalogs/" in base_catalog_url:
-            prefix = base_catalog_url.rsplit("/catalogs/", 1)[0]
-            if rel.startswith("catalogs/"):
-                return f"{prefix}/{rel}"
-            return f"{prefix}/catalogs/{rel}"
-        prefix = base_catalog_url.rsplit("/", 1)[0]
-        return f"{prefix}/{rel}"
+        base_dir = base_catalog_url.rsplit("/", 1)[0]
+        encoded_rel = urllib.parse.quote(rel, safe="/")
+        return f"{base_dir}/{encoded_rel}"
     return raw
 
 
