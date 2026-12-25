@@ -14,7 +14,6 @@ st.set_page_config(
 
 DEFAULT_WA = "628986060661"
 DEFAULT_ADDRESS = "Jl. H. Rijin No. 47B RT. 003 RW. 011, Tugu, Cimanggis, Depok, Jawa Barat 16451"
-
 WALKAROUND_SLOTS = [str(i) for i in range(1, 10)]
 
 
@@ -53,13 +52,20 @@ def is_unit_sold(unit: dict) -> bool:
     return status in {"sold", "terjual", "laku"}
 
 
-@st.cache_data(ttl=60, show_spinner=False)
-def load_catalog(source: str) -> dict:
+@st.cache_data(ttl=30, show_spinner=False)
+def load_catalog(source: str, bust: int = 0) -> dict:
     if not source:
         return {}
     src = source.strip()
     if src.startswith("http://") or src.startswith("https://"):
-        req = urllib.request.Request(src, headers={"User-Agent": "MotorLead-Etalase/1.0"})
+        url = with_cache_buster(src, bust) if bust else src
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "MotorLead-Etalase/2.0",
+                "Cache-Control": "no-cache",
+            },
+        )
         with urllib.request.urlopen(req, timeout=20) as resp:
             return json.loads(resp.read().decode("utf-8"))
     with open(src, "r", encoding="utf-8") as f:
@@ -328,22 +334,31 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
     )
 
 
+if "bust_counter" not in st.session_state:
+    st.session_state["bust_counter"] = 0
+
 secret_url = st.secrets.get("CATALOG_URL", "")
 with st.sidebar:
     st.markdown("### Pengaturan Katalog")
     source_url = st.text_input("Sumber catalog.json (URL)", value=secret_url)
     if st.button("Refresh Data Sekarang", use_container_width=True):
+        st.session_state["bust_counter"] += 1
         st.cache_data.clear()
         st.rerun()
 
-data = load_catalog(source_url)
+try:
+    data = load_catalog(source_url, bust=st.session_state["bust_counter"])
+except Exception as exc:
+    st.error(f"Gagal memuat catalog.json: {exc}")
+    st.stop()
+
 if not data:
     st.warning("Set `CATALOG_URL` di Streamlit Secrets atau masukkan URL `catalog.json` di sidebar.")
     st.stop()
 
 dealer = data.get("dealer", {})
 units = data.get("units", [])
-published_v = str(data.get("published_at") or "")
+published_v = str(data.get("published_at") or st.session_state["bust_counter"] or "")
 accent = dealer.get("accent_hex") or "#f59e0b"
 dealer_name = dealer.get("name") or "PASAR MOTOR DEPOK"
 tagline = dealer.get("tagline") or "Jual Beli Motor Transparan, Bukan Akal-Akalan."
@@ -390,7 +405,6 @@ st.markdown(
       }}
       [data-testid="stHeader"] {{ background: transparent; }}
 
-      /* Panel hero/banner full-bleed tanpa margin samping */
       .oem-hero {{
         position: relative;
         width: 100vw;
@@ -510,7 +524,6 @@ st.markdown(
         padding: 12px 28px 0 28px;
       }}
 
-      /* Kartu unit 3 kolom */
       .unit-card {{
         background: var(--surface);
         border: 1px solid var(--line);
@@ -573,7 +586,6 @@ st.markdown(
       .wa-cta-lg {{ width: 100%; padding: 11px 16px; font-size: 0.98rem; margin-top: 8px; }}
       .wa-cta:hover, .wa-cta-lg:hover {{ background: #15803d; }}
 
-      /* Panel Galeri Konsumen berukuran kecil */
       .customer-panel {{
         margin-top: 14px;
         background: var(--surface);
@@ -719,7 +731,7 @@ def match_quick_chip(u: dict) -> bool:
     if quick_chip == "Matic":
         return any(k in blob for k in ("matic", "beat", "vario", "mio", "nmax", "xmax", "pcx", "scoopy", "fazzio"))
     if quick_chip == "Bebek/Sport":
-        return any(k in blob for k in ("bebek", "sport", "cs1", "supra", "jupiter", "cbr", "r15", "vixion", "sonic"))
+        return any(k in blob for k in ("bebek", "sport", "cs1", "supra", "jupiter", "cbr", "r15", "vixion", "sonic", "mt25"))
     if quick_chip == "Pajak Hidup":
         tax = f"{u.get('tax','')} {u.get('notes','')}".lower()
         return "hidup" in tax or ("mati" not in tax and "off" not in tax and "telat" not in tax)
