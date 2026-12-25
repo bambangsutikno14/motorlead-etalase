@@ -34,7 +34,7 @@ def resolve_url(base_catalog_url: str, path_or_url: str) -> str:
     rel = raw.lstrip("/")
     if base_catalog_url.startswith("http://") or base_catalog_url.startswith("https://"):
         base_dir = base_catalog_url.rsplit("/", 1)[0]
-        encoded_rel = "/".join(urllib.parse.quote(seg, safe="") for seg in rel.split("/"))
+        encoded_rel = urllib.parse.quote(rel, safe="/")
         return f"{base_dir}/{encoded_rel}"
     return raw
 
@@ -390,12 +390,13 @@ st.markdown(
       }}
       [data-testid="stHeader"] {{ background: transparent; }}
 
+      /* Panel hero/banner full-bleed tanpa margin samping */
       .oem-hero {{
         position: relative;
         width: 100vw;
         max-width: 100%;
-        min-height: 186px;
-        max-height: 220px;
+        min-height: 176px;
+        max-height: 210px;
         margin: 0;
         padding: 0;
         background: #0d1118;
@@ -417,7 +418,7 @@ st.markdown(
         content: "";
         position: absolute;
         inset: 0;
-        background: linear-gradient(90deg, rgba(11,14,19,0.72) 0%, rgba(11,14,19,0.32) 55%, rgba(11,14,19,0.66) 100%);
+        background: linear-gradient(90deg, rgba(11,14,19,0.68) 0%, rgba(11,14,19,0.28) 55%, rgba(11,14,19,0.64) 100%);
         pointer-events: none;
       }}
       .oem-hero-inner {{
@@ -425,7 +426,7 @@ st.markdown(
         z-index: 2;
         width: 100%;
         margin: 0;
-        padding: 16px 24px;
+        padding: 14px 24px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -440,8 +441,8 @@ st.markdown(
         min-width: 280px;
       }}
       .oem-logo-stage {{
-        width: 132px;
-        height: 132px;
+        width: 108px;
+        height: 108px;
         perspective: 900px;
         flex-shrink: 0;
       }}
@@ -468,29 +469,29 @@ st.markdown(
       .oem-text-stack {{
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 1px;
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
       }}
       .oem-title {{
         margin: 0;
-        font-size: 2.45rem;
+        font-size: 2.02rem;
         font-weight: 900;
         color: #ffffff;
-        line-height: 1.04;
-        letter-spacing: -0.015em;
+        line-height: 1.02;
+        letter-spacing: -0.01em;
       }}
       .oem-tagline {{
         margin: 0;
-        font-size: 1.02rem;
+        font-size: 0.96rem;
         font-weight: 700;
         color: var(--accent);
-        line-height: 1.18;
+        line-height: 1.12;
       }}
       .oem-address {{
         margin: 0;
-        font-size: 0.86rem;
+        font-size: 0.83rem;
         color: var(--muted);
-        line-height: 1.22;
+        line-height: 1.14;
       }}
       .oem-actions {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
       .oem-pill {{
@@ -509,6 +510,7 @@ st.markdown(
         padding: 12px 28px 0 28px;
       }}
 
+      /* Kartu unit 3 kolom */
       .unit-card {{
         background: var(--surface);
         border: 1px solid var(--line);
@@ -571,6 +573,7 @@ st.markdown(
       .wa-cta-lg {{ width: 100%; padding: 11px 16px; font-size: 0.98rem; margin-top: 8px; }}
       .wa-cta:hover, .wa-cta-lg:hover {{ background: #15803d; }}
 
+      /* Panel Galeri Konsumen berukuran kecil */
       .customer-panel {{
         margin-top: 14px;
         background: var(--surface);
@@ -641,10 +644,10 @@ st.markdown(
       @media (max-width: 768px) {{
         .oem-hero {{ min-height: 136px; max-height: 170px; }}
         .oem-hero-inner {{ padding: 10px 14px; gap: 10px; }}
-        .oem-logo-stage {{ width: 76px; height: 76px; }}
+        .oem-logo-stage {{ width: 68px; height: 68px; }}
         .oem-logo {{ border-radius: 12px; }}
-        .oem-title {{ font-size: 1.45rem; }}
-        .oem-tagline {{ font-size: 0.82rem; }}
+        .oem-title {{ font-size: 1.24rem; }}
+        .oem-tagline {{ font-size: 0.78rem; }}
         .oem-address {{ display: none; }}
         .catalog-shell {{ padding: 8px 10px 0 10px; }}
         .handover-card {{ flex: 0 0 110px; }}
