@@ -34,7 +34,7 @@ def resolve_url(base_catalog_url: str, path_or_url: str) -> str:
     rel = raw.lstrip("/")
     if base_catalog_url.startswith("http://") or base_catalog_url.startswith("https://"):
         base_dir = base_catalog_url.rsplit("/", 1)[0]
-        encoded_rel = urllib.parse.quote(rel, safe="/")
+        encoded_rel = "/".join(urllib.parse.quote(seg, safe="") for seg in rel.split("/"))
         return f"{base_dir}/{encoded_rel}"
     return raw
 
@@ -122,8 +122,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
         thumbs_html = "".join(
             f'<button type="button" class="collage-thumb {"is-active" if idx == 0 else ""}" '
             f'data-src="{html.escape(p)}" aria-label="{html.escape(WALKAROUND_SLOTS[idx])}">'
-            f'<img src="{html.escape(p)}" alt="{html.escape(WALKAROUND_SLOTS[idx])}" '
-            f'onerror="this.style.opacity=\'0.25\';">'
+            f'<img src="{html.escape(p)}" alt="{html.escape(WALKAROUND_SLOTS[idx])}">'
             f'<span class="slot-label">{html.escape(WALKAROUND_SLOTS[idx])}</span></button>'
             for idx, p in enumerate(slots)
         )
@@ -142,7 +141,7 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
               </div>
               <div class="collage-main-wrap">
                 <div class="collage-main">
-                  <img id="main_{uid}" src="{default_src}" alt="{html.escape(title)}" onerror="this.style.opacity='0.25';">
+                  <img id="main_{uid}" src="{default_src}" alt="{html.escape(title)}">
                   {sold_overlay}
                   <div class="collage-badge" id="badge_{uid}">1 / {len(slots)} · {html.escape(WALKAROUND_SLOTS[0])}</div>
                 </div>
@@ -283,7 +282,6 @@ def open_unit_modal(unit: dict, base_url: str, dealer: dict, version: str):
                 const btns = Array.from(root.querySelectorAll(".collage-thumb"));
                 btns.forEach((btn, idx) => {{
                   btn.addEventListener("click", () => {{
-                    mainImg.style.opacity = "1";
                     mainImg.src = btn.getAttribute("data-src");
                     btns.forEach((b) => b.classList.remove("is-active"));
                     btn.classList.add("is-active");
@@ -334,7 +332,6 @@ secret_url = st.secrets.get("CATALOG_URL", "")
 with st.sidebar:
     st.markdown("### Pengaturan Katalog")
     source_url = st.text_input("Sumber catalog.json (URL)", value=secret_url)
-    hide_no_photo = st.checkbox("Sembunyikan unit tanpa foto", value=True)
     if st.button("Refresh Data Sekarang", use_container_width=True):
         st.cache_data.clear()
         st.rerun()
@@ -397,8 +394,8 @@ st.markdown(
         position: relative;
         width: 100vw;
         max-width: 100%;
-        min-height: 176px;
-        max-height: 210px;
+        min-height: 186px;
+        max-height: 220px;
         margin: 0;
         padding: 0;
         background: #0d1118;
@@ -420,7 +417,7 @@ st.markdown(
         content: "";
         position: absolute;
         inset: 0;
-        background: linear-gradient(90deg, rgba(11,14,19,0.68) 0%, rgba(11,14,19,0.28) 55%, rgba(11,14,19,0.64) 100%);
+        background: linear-gradient(90deg, rgba(11,14,19,0.72) 0%, rgba(11,14,19,0.32) 55%, rgba(11,14,19,0.66) 100%);
         pointer-events: none;
       }}
       .oem-hero-inner {{
@@ -428,7 +425,7 @@ st.markdown(
         z-index: 2;
         width: 100%;
         margin: 0;
-        padding: 14px 24px;
+        padding: 16px 24px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -437,22 +434,21 @@ st.markdown(
       }}
       .oem-floating-identity {{
         display: flex;
-        align-items: stretch;
-        gap: 14px;
+        align-items: center;
+        gap: 18px;
         flex: 1;
         min-width: 280px;
       }}
       .oem-logo-stage {{
-        aspect-ratio: 1 / 1;
-        height: auto;
-        min-height: 68px;
+        width: 132px;
+        height: 132px;
         perspective: 900px;
         flex-shrink: 0;
       }}
       .oem-logo {{
         width: 100%;
         height: 100%;
-        border-radius: 14px;
+        border-radius: 16px;
         object-fit: cover;
         border: 2px solid var(--accent);
         box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
@@ -472,30 +468,29 @@ st.markdown(
       .oem-text-stack {{
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        gap: 2px;
+        gap: 4px;
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
       }}
       .oem-title {{
         margin: 0;
-        font-size: 2.55rem;
+        font-size: 2.45rem;
         font-weight: 900;
         color: #ffffff;
-        line-height: 1.0;
+        line-height: 1.04;
         letter-spacing: -0.015em;
       }}
       .oem-tagline {{
         margin: 0;
-        font-size: 0.96rem;
+        font-size: 1.02rem;
         font-weight: 700;
         color: var(--accent);
-        line-height: 1.15;
+        line-height: 1.18;
       }}
       .oem-address {{
         margin: 0;
-        font-size: 0.83rem;
+        font-size: 0.86rem;
         color: var(--muted);
-        line-height: 1.15;
+        line-height: 1.22;
       }}
       .oem-actions {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
       .oem-pill {{
@@ -646,10 +641,10 @@ st.markdown(
       @media (max-width: 768px) {{
         .oem-hero {{ min-height: 136px; max-height: 170px; }}
         .oem-hero-inner {{ padding: 10px 14px; gap: 10px; }}
-        .oem-logo-stage {{ min-height: 64px; }}
+        .oem-logo-stage {{ width: 76px; height: 76px; }}
         .oem-logo {{ border-radius: 12px; }}
-        .oem-title {{ font-size: 1.55rem; }}
-        .oem-tagline {{ font-size: 0.78rem; }}
+        .oem-title {{ font-size: 1.45rem; }}
+        .oem-tagline {{ font-size: 0.82rem; }}
         .oem-address {{ display: none; }}
         .catalog-shell {{ padding: 8px 10px 0 10px; }}
         .handover-card {{ flex: 0 0 110px; }}
@@ -740,7 +735,6 @@ filtered = [
     )
     and (brand_sel == "Semua" or (u.get("brand") or "").strip() == brand_sel)
     and int(u.get("price") or 0) <= price_limit
-    and (not hide_no_photo or bool(u.get("photos")))
     and match_quick_chip(u)
 ]
 
@@ -768,9 +762,7 @@ else:
         href = wa_link(wa_num, dealer_name, title, price_str, sold=sold)
 
         thumb_img = (
-            f'<img src="{html.escape(photos[0])}" alt="{html.escape(title)}" '
-            f'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">'
-            f'<div style="display:none;height:100%;align-items:center;justify-content:center;color:#64748b;">Foto Tidak Tersedia</div>'
+            f'<img src="{html.escape(photos[0])}" alt="{html.escape(title)}">'
             if photos
             else '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#64748b;">Tanpa Foto</div>'
         )
@@ -813,7 +805,7 @@ for item in customer_items:
     c_title = html.escape(item.get("title") or "Serah Terima Unit")
     c_sub = html.escape(item.get("buyer") or item.get("date") or "Konsumen Pasar Motor Depok")
     media_html = (
-        f'<img src="{html.escape(p_url)}" alt="{c_title}" onerror="this.style.opacity=\'0.25\';">'
+        f'<img src="{html.escape(p_url)}" alt="{c_title}">'
         if p_url
         else '<div class="handover-blank">SLOT SERAH TERIMA</div>'
     )
